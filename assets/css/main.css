@@ -14,8 +14,12 @@ html {
 }
 
 body {
+  /* `clip` (not hidden/scroll): body must NOT become its own scroll
+     container, or every position:sticky element (action bars, headers)
+     pins to the body — which never scrolls — instead of the screen.
+     `hidden` stays as the fallback for browsers without `clip`. */
   overflow-x: hidden;
-  overflow-y: scroll;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
   position: relative;
   min-height: 100%;
@@ -97,6 +101,7 @@ select option {
 
   body {
     overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
   }
 }

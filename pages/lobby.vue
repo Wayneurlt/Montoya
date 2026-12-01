@@ -1,5 +1,5 @@
 <template>
-  <div class="lobby-page min-h-screen bg-nightlife text-paper px-4 sm:px-6 relative overflow-x-hidden overflow-y-auto">
+  <div class="lobby-page min-h-screen bg-nightlife text-paper px-4 sm:px-6 relative overflow-x-clip">
     <BackgroundIcons />
 
     <div class="max-w-4xl mx-auto relative z-10 pt-4 sm:pt-6 safe-bottom">
