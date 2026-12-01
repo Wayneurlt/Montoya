@@ -52,7 +52,7 @@ export function punchScale(el: Element | null | undefined) {
   if (!el) return
   gsap.timeline()
     .to(el, { scale: 0.92, duration: 0.08, ease: 'power1.out' })
-    .to(el, { scale: 1, duration: 0.22, ease: 'back.out(2)' })
+    .to(el, { scale: 1, duration: 0.22, ease: 'back.out(2)', clearProps: 'scale' })
 }
 
 /** A short attention-grabbing shake, e.g. for a timer running out or an invalid action. */
@@ -82,7 +82,7 @@ export function tickPulse(el: Element | null | undefined, opts: { scale?: number
  */
 export function celebrateBurst(el: Element | null | undefined, opts: { colors?: string[] } = {}) {
   if (!el || typeof document === 'undefined') return
-  const colors = opts.colors ?? ['#c8253f', '#d4af6a', '#7c1226', '#f2ece2']
+  const colors = opts.colors ?? ['#ff2d6f', '#ffb547', '#8b5cf6', '#f7f3ff', '#ff6a5c']
 
   gsap.timeline()
     .to(el, { scale: 1.06, duration: 0.12, ease: 'power2.out' })
@@ -93,7 +93,7 @@ export function celebrateBurst(el: Element | null | undefined, opts: { colors?: 
 
   const originX = rect.left + rect.width / 2
   const originY = rect.top + rect.height / 2
-  const particleCount = 14
+  const particleCount = 26
   const container = document.createElement('div')
   container.style.position = 'fixed'
   container.style.left = '0'
@@ -105,13 +105,16 @@ export function celebrateBurst(el: Element | null | undefined, opts: { colors?: 
   const particles: HTMLElement[] = []
   for (let i = 0; i < particleCount; i++) {
     const p = document.createElement('div')
-    const size = 6 + Math.random() * 6
+    const size = 5 + Math.random() * 7
+    // Mix of round sparks and little confetti strips.
+    const isStrip = i % 3 === 0
     p.style.position = 'absolute'
     p.style.left = `${originX}px`
     p.style.top = `${originY}px`
-    p.style.width = `${size}px`
-    p.style.height = `${size}px`
-    p.style.borderRadius = '9999px'
+    p.style.width = `${isStrip ? size * 0.5 : size}px`
+    p.style.height = `${isStrip ? size * 1.8 : size}px`
+    p.style.borderRadius = isStrip ? '2px' : '9999px'
+    p.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`
     p.style.background = colors[i % colors.length]
     p.style.opacity = '0'
     container.appendChild(p)
@@ -120,22 +123,20 @@ export function celebrateBurst(el: Element | null | undefined, opts: { colors?: 
 
   particles.forEach((p, i) => {
     const angle = (i / particleCount) * Math.PI * 2 + Math.random() * 0.4
-    const distance = 70 + Math.random() * 60
+    const distance = 80 + Math.random() * 90
     gsap.fromTo(
       p,
-      { x: 0, y: 0, opacity: 1, scale: 0.5 },
+      { x: 0, y: 0, opacity: 1, scale: 0.5, rotation: 0 },
       {
-        x: Math.cos(angle) * distance,
-        y: Math.sin(angle) * distance - 20,
-        opacity: 0,
-        scale: 1,
-        duration: 0.7 + Math.random() * 0.3,
-        ease: 'power2.out',
+        keyframes: [
+          { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance - 30, scale: 1, rotation: Math.random() * 360, duration: 0.55, ease: 'power3.out' },
+          { y: `+=${40 + Math.random() * 40}`, opacity: 0, duration: 0.6, ease: 'power1.in' },
+        ],
       }
     )
   })
 
-  gsap.delayedCall(1.1, () => container.remove())
+  gsap.delayedCall(1.3, () => container.remove())
 }
 
 /** Smoothly tweens a numeric progress value (0-100) — used for timers/progress bars. */
