@@ -24,7 +24,7 @@ const USER_KEY = 'montoya_user_id'
 const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2, 9)
 
 // Get or create user ID (works synchronously)
-const getUserId = (): string => {
+export const getUserId = (): string => {
   if (typeof window === 'undefined') return ''
   let userId = localStorage.getItem(USER_KEY)
   if (!userId) {

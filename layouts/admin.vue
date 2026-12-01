@@ -1,169 +1,109 @@
 <template>
-  <div class="min-h-screen bg-ink text-paper overflow-x-hidden overflow-y-auto">
-    <!-- Mobile top bar -->
-    <div class="md:hidden sticky top-0 z-40 bg-black/40 backdrop-blur border-b border-white/10">
-      <div class="flex items-center justify-between px-4 py-3">
-        <button @click="isSidebarOpen = true" class="p-2 rounded-md bg-white/10 hover:bg-white/20">
-          <Icon name="mdi:menu" class="w-6 h-6" />
-        </button>
-        <div class="font-semibold">Admin</div>
-        <NuxtLink to="/" class="text-sm text-white/70 hover:text-white">Home</NuxtLink>
-      </div>
-    </div>
-
-    <!-- Sidebar for desktop -->
-    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:z-30 bg-card/95 backdrop-blur-sm border-r border-white/10 overflow-y-auto">
-      <div class="h-16 flex items-center px-5 border-b border-white/10 bg-white/5">
-        <NuxtLink to="/" class="font-bold text-lg hover:text-white transition-colors flex items-center gap-2">
+  <div class="min-h-screen bg-nightlife text-paper overflow-x-hidden">
+    <!-- Desktop sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:z-30 glass !border-y-0 !border-l-0">
+      <div class="h-16 flex items-center px-5 border-b border-white/10">
+        <NuxtLink to="/admin" class="font-display font-extrabold text-lg text-paper flex items-center gap-2">
           <Icon name="mdi:shield-crown" class="w-6 h-6 text-hot" />
-          <span>Montoya Admin</span>
+          <span>Montoya <span class="text-gradient">admin</span></span>
         </NuxtLink>
       </div>
-      <nav class="flex-1 overflow-y-auto py-4">
+      <nav class="flex-1 overflow-y-auto py-4" aria-label="Admin">
         <ul class="px-2 space-y-1">
-          <li>
-            <NuxtLink 
-              to="/admin"
-              class="flex items-center gap-2 px-3 py-2 rounded-md transition-all duration-200 cursor-pointer"
-              :class="navClass('/admin')"
-              active-class="bg-white/15 text-white"
-              exact-active-class="bg-white/15 text-white"
+          <li v-for="item in adminNavItems" :key="item.to">
+            <NuxtLink
+              :to="item.to"
+              class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border transition-colors duration-200"
+              :class="isActive(item.to)
+                ? 'bg-hot/10 text-paper border-hot/40 shadow-[var(--glow-hot)]'
+                : 'text-paper/65 border-transparent hover:bg-white/5 hover:text-paper'"
+              :aria-current="isActive(item.to) ? 'page' : undefined"
             >
-              <Icon name="mdi:view-dashboard" class="w-5 h-5 flex-shrink-0" />
-              <span class="font-medium">Dashboard</span>
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink 
-              to="/admin/analytics"
-              class="flex items-center gap-2 px-3 py-2 rounded-md transition-all duration-200 cursor-pointer"
-              :class="navClass('/admin/analytics')"
-              active-class="bg-white/15 text-white"
-              exact-active-class="bg-white/15 text-white"
-            >
-              <Icon name="mdi:chart-line" class="w-5 h-5 flex-shrink-0" />
-              <span class="font-medium">Analytics</span>
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink 
-              to="/admin/questions"
-              class="flex items-center gap-2 px-3 py-2 rounded-md transition-all duration-200 cursor-pointer"
-              :class="navClass('/admin/questions')"
-              active-class="bg-white/15 text-white"
-              exact-active-class="bg-white/15 text-white"
-            >
-              <Icon name="mdi:comment-question-outline" class="w-5 h-5 flex-shrink-0" />
-              <span class="font-medium">Questions</span>
+              <Icon :name="item.icon" class="w-5 h-5 flex-shrink-0" />
+              <span class="font-semibold">{{ item.label }}</span>
             </NuxtLink>
           </li>
         </ul>
-      </nav>
-      <div class="px-4 py-3 border-t border-white/10">
-        <div class="flex items-center justify-between">
-          <div class="text-xs text-white/60">{{ user?.username || 'Admin' }}</div>
-          <UButton 
-            @click="handleLogout" 
-            color="error" 
-            variant="ghost" 
-            size="xs"
-            :loading="loggingOut"
+        <div class="px-2 mt-4 pt-4 border-t border-white/10">
+          <NuxtLink
+            to="/"
+            class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-paper/55 hover:bg-white/5 hover:text-paper transition-colors"
           >
-            Logout
-          </UButton>
+            <Icon name="mdi:open-in-new" class="w-5 h-5" />
+            <span class="font-semibold">View site</span>
+          </NuxtLink>
         </div>
-      </div>
+      </nav>
     </aside>
-
-    <!-- Mobile sidebar drawer -->
-    <transition name="fade">
-      <div v-if="isSidebarOpen" class="fixed inset-0 z-40 md:hidden">
-        <div class="absolute inset-0 bg-black/60" @click="isSidebarOpen = false"></div>
-        <div class="absolute inset-y-0 left-0 w-72 bg-card backdrop-blur-sm border-r border-white/10 p-4 z-50">
-          <div class="flex items-center justify-between h-12">
-            <div class="font-semibold">Admin</div>
-            <button @click="isSidebarOpen = false" class="p-2 rounded-md bg-white/10 hover:bg-white/20">
-              <Icon name="mdi:close" class="w-5 h-5" />
-            </button>
-          </div>
-          <nav class="mt-4">
-            <ul class="space-y-1">
-              <li>
-                <NuxtLink 
-                  to="/admin"
-                  @click="isSidebarOpen = false"
-                  class="flex items-center gap-2 px-3 py-2 rounded-md transition-all duration-200 cursor-pointer"
-                  :class="navClass('/admin')"
-                  active-class="bg-white/15 text-white"
-                  exact-active-class="bg-white/15 text-white"
-                >
-                  <Icon name="mdi:view-dashboard" class="w-5 h-5 flex-shrink-0" />
-                  <span class="font-medium">Dashboard</span>
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink 
-                  to="/admin/analytics"
-                  @click="isSidebarOpen = false"
-                  class="flex items-center gap-2 px-3 py-2 rounded-md transition-all duration-200 cursor-pointer"
-                  :class="navClass('/admin/analytics')"
-                  active-class="bg-white/15 text-white"
-                  exact-active-class="bg-white/15 text-white"
-                >
-                  <Icon name="mdi:chart-line" class="w-5 h-5 flex-shrink-0" />
-                  <span class="font-medium">Analytics</span>
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink 
-                  to="/admin/questions"
-                  @click="isSidebarOpen = false"
-                  class="flex items-center gap-2 px-3 py-2 rounded-md transition-all duration-200 cursor-pointer"
-                  :class="navClass('/admin/questions')"
-                  active-class="bg-white/15 text-white"
-                  exact-active-class="bg-white/15 text-white"
-                >
-                  <Icon name="mdi:comment-question-outline" class="w-5 h-5 flex-shrink-0" />
-                  <span class="font-medium">Questions</span>
-                </NuxtLink>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </transition>
 
     <!-- Main content -->
     <div class="md:pl-64 min-h-screen">
-      <main class="px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 overflow-x-hidden">
+      <AdminHeader
+        :title="currentItem?.label ?? 'Admin'"
+        :user="user"
+        :logging-out="loggingOut"
+        @logout="handleLogout"
+      />
+      <main class="admin-main px-4 md:px-6 lg:px-8 py-4 sm:py-6 max-w-7xl mx-auto">
         <slot />
       </main>
     </div>
+
+    <!-- Mobile bottom navigation -->
+    <nav
+      class="md:hidden fixed bottom-0 inset-x-0 z-40 glass !border-x-0 !border-b-0 pb-[env(safe-area-inset-bottom)]"
+      aria-label="Admin"
+    >
+      <ul class="grid grid-cols-5">
+        <li v-for="item in adminNavItems" :key="item.to">
+          <NuxtLink
+            :to="item.to"
+            class="relative flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] font-semibold transition-colors"
+            :class="isActive(item.to) ? 'text-paper' : 'text-paper/50 active:text-paper/80'"
+            :aria-current="isActive(item.to) ? 'page' : undefined"
+          >
+            <span
+              v-if="isActive(item.to)"
+              class="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-hot shadow-[var(--glow-hot)]"
+            />
+            <span
+              class="flex items-center justify-center w-12 h-7 rounded-full transition-colors"
+              :class="isActive(item.to) ? 'bg-hot/15 text-hot' : ''"
+            >
+              <Icon :name="item.icon" class="w-5 h-5" />
+            </span>
+            <span class="truncate max-w-full px-1">{{ item.short }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
+
+    <AdminConfirmDialog />
   </div>
-  
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from '#imports'
+import { adminFetch, adminNavItems, adminToast } from '~/composables/useAdminApi'
 
-definePageMeta({
-  middleware: 'admin'
-})
-
-const isSidebarOpen = ref(false)
 const route = useRoute()
-const router = useRouter()
-const user = ref<{ id: number; username: string; createdAt?: string } | null>(null)
+const user = useState<{ id: number; username: string; createdAt?: string } | null>('admin-user', () => null)
 const loggingOut = ref(false)
 
-// Get current user info
+const currentItem = computed(() => adminNavItems.find((i) => isActive(i.to)))
+
+function isActive(path: string) {
+  const current = route.path.replace(/\/$/, '') || '/'
+  // '/admin' is the parent of every admin route, so it must match exactly.
+  return path === '/admin' ? current === '/admin' : current === path || current.startsWith(path + '/')
+}
+
 onMounted(async () => {
+  if (user.value) return
   try {
-    const response = await $fetch('/api/auth/me')
+    const response = await adminFetch<{ user: typeof user.value }>('/api/auth/me')
     user.value = response.user
-  } catch (error) {
-    console.error('Failed to get user info:', error)
+  } catch {
+    // adminFetch already redirects on 401
   }
 })
 
@@ -171,25 +111,21 @@ async function handleLogout() {
   loggingOut.value = true
   try {
     await $fetch('/api/auth/logout', { method: 'POST' })
+    user.value = null
     await navigateTo('/admin/login')
   } catch (error) {
-    console.error('Logout error:', error)
+    adminToast.error(error, 'Could not sign out')
   } finally {
     loggingOut.value = false
   }
 }
-
-function navClass(path: string) {
-  const isActive = route.path === path || route.path.startsWith(path + '/')
-  return isActive 
-    ? 'bg-white/15 text-white shadow-lg shadow-white/5' 
-    : 'text-white/70 hover:bg-white/10 hover:text-white'
-}
 </script>
 
 <style>
-.fade-enter-active, .fade-leave-active { transition: opacity .2s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+/* Leave room for the fixed bottom nav (4rem) plus the iOS home indicator. */
+@media (max-width: 767.98px) {
+  .admin-main {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
 </style>
-
-

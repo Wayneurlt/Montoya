@@ -131,6 +131,11 @@
         </div>
       </div>
 
+      <!-- Card rating (database-backed games only; hidden while the text is redacted) -->
+      <div v-if="promptText && safeRoomState.gamePhase !== 'lobby'" class="max-w-2xl mx-auto px-4 pb-6">
+        <CardFeedback :game="gameType" :text="promptText" />
+      </div>
+
       <!-- Quick emoji reactions -->
       <div class="glass fixed bottom-4 right-3 z-40 flex gap-1 rounded-full px-1.5 py-1.5 shadow-hard-sm max-w-[calc(100vw-1.5rem)]">
         <button
@@ -193,6 +198,20 @@ const GAME_DISPLAY_NAMES: Record<string, string> = {
   'would-you-rather': 'Would You Rather',
 }
 const gameDisplayName = computed(() => GAME_DISPLAY_NAMES[gameType.value] || gameType.value)
+
+// Play tracking: the host counts each card once for the room; session length is logged for everyone.
+const promptText = computed<string | null>(() => {
+  const p = roomState.value?.currentPrompt
+  const text = typeof p === 'string' ? p : p?.text
+  return typeof text === 'string' && text.trim() ? text : null
+})
+const { cardShown } = useCardTracking({
+  game: gameType.value,
+  countPlays: () => !!isHost.value,
+  players: () => roomState.value?.players?.length ?? 0,
+  mode: 'online',
+})
+watch(promptText, (t) => t && cardShown(t))
 
 // Populated from localStorage during the reconnect attempt below, so the
 // connecting/reconnecting spinner can show which room it's rejoining instead

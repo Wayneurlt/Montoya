@@ -3,7 +3,7 @@ import { requireAdmin } from '~/server/utils/adminAuth'
 import { buildQuestionsMarkdown } from '~/lib/questionsMarkdown'
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event)
+  await requireAdmin(event)
 
   const [cards, groupQuestions] = await Promise.all([
     prisma.gameCard.findMany(),

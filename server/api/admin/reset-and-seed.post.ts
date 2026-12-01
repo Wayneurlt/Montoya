@@ -3,7 +3,7 @@ import { requireAdmin } from '~/server/utils/adminAuth'
 import { runComfortLevelSeed } from '~/server/utils/comfortLevelSeed'
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event)
+  await requireAdmin(event)
 
   try {
     await prisma.sessionGroupQuestionUsage.deleteMany()

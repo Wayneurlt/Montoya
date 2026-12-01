@@ -23,7 +23,7 @@ function getRealtimePayload() {
 }
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event)
+  await requireAdmin(event)
 
   const realtime = getRealtimePayload()
 

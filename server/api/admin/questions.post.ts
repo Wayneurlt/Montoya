@@ -1,30 +1,17 @@
 import prisma from '~/lib/prisma'
 import { requireAdmin } from '~/server/utils/adminAuth'
+import { GROUP_GAME_TYPES, parseIntensity, parseOneOf, parseText } from '~/server/utils/questionValidation'
 
 export default defineEventHandler(async (event) => {
-  // Require admin authentication
-  requireAdmin(event)
-  const body = await readBody<{
-    gameType: 'NEVER_HAVE_I_EVER' | 'MOST_LIKELY_TO' | 'WOULD_YOU_RATHER'
-    text: string
-    intensity?: number
-    isActive?: boolean
-  }>(event)
+  await requireAdmin(event)
+  const body = await readBody<Record<string, unknown>>(event)
 
-  if (!body?.text || !body?.gameType) {
-    throw createError({ statusCode: 400, statusMessage: 'Missing required fields' })
-  }
-
-  const created = await prisma.groupGameQuestion.create({
+  return prisma.groupGameQuestion.create({
     data: {
-      gameType: body.gameType as any,
-      text: body.text,
-      intensity: body.intensity ?? 1,
-      isActive: body.isActive ?? true,
-    },
+      gameType: parseOneOf(body?.gameType, GROUP_GAME_TYPES, 'game type'),
+      text: parseText(body?.text),
+      intensity: body?.intensity === undefined ? 1 : parseIntensity(body.intensity),
+      isActive: body?.isActive === undefined ? true : body.isActive === true
+    }
   })
-
-  return created
 })
-
-

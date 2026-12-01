@@ -1,17 +1,20 @@
 import prisma from '~/lib/prisma'
 import { requireAdmin } from '~/server/utils/adminAuth'
+import { feedbackCounts } from '~/server/utils/playTracking'
 
 export default defineEventHandler(async (event) => {
   // Require admin authentication
-  requireAdmin(event)
+  await requireAdmin(event)
   
   const query = getQuery(event)
   const gameType = query.gameType as string | undefined
   const search = query.search as string | undefined
   const intensity = query.intensity as string | undefined
   const status = query.status as string | undefined
-  const page = Number(query.page ?? 1)
-  const pageSize = Number(query.pageSize ?? 25)
+  const page = Math.max(1, Number(query.page) || 1)
+  // pageSize=0 (or 'all') returns every question; the admin UI filters client-side.
+  const rawSize = query.pageSize === 'all' ? 0 : Number(query.pageSize ?? 25)
+  const pageSize = Number.isFinite(rawSize) && rawSize >= 0 ? Math.min(rawSize, 1000) : 25
 
   try {
     let allQuestions: any[] = []
@@ -82,22 +85,35 @@ export default defineEventHandler(async (event) => {
       isActive: true, // Game cards don't have isActive field
       timesUsed: card.timesUsed,
       lastUsed: card.lastUsed,
+      createdAt: card.createdAt,
       source: 'cards'
     }))
 
     allQuestions.push(...transformedGameCards)
 
     // Apply pagination
-    const startIndex = (page - 1) * pageSize
-    const endIndex = startIndex + pageSize
-    const paginatedQuestions = allQuestions.slice(startIndex, endIndex)
+    // Attach player ratings (👍 / 👎 / 🚩). Ratings failing shouldn't hide the questions.
+    const feedback = await feedbackCounts().catch((e) => {
+      console.error('Failed to load card feedback:', e)
+      return new Map()
+    })
+    for (const q of allQuestions) {
+      const f = feedback.get(`${q.source}:${q.id}`)
+      q.upvotes = f?.up ?? 0
+      q.downvotes = f?.down ?? 0
+      q.reports = f?.reports ?? 0
+    }
 
+    if (pageSize === 0) {
+      return { items: allQuestions, total: allQuestions.length, page: 1, pageSize: allQuestions.length, totalPages: 1 }
+    }
+    const startIndex = (page - 1) * pageSize
     return {
-      items: paginatedQuestions,
+      items: allQuestions.slice(startIndex, startIndex + pageSize),
       total: allQuestions.length,
       page,
       pageSize,
-      totalPages: Math.ceil(allQuestions.length / pageSize)
+      totalPages: Math.max(1, Math.ceil(allQuestions.length / pageSize))
     }
   } catch (error) {
     console.error('Error fetching all questions:', error)
@@ -105,7 +121,5 @@ export default defineEventHandler(async (event) => {
       statusCode: 500,
       statusMessage: 'Failed to fetch questions'
     })
-  } finally {
-    await prisma.$disconnect()
   }
 })

@@ -67,6 +67,7 @@
             </p>
           </div>
         </div>
+        <CardFeedback game="most-likely-to" :text="question?.text" />
       </div>
 
       <!-- Multiplayer Voting (if in multiplayer mode) -->
@@ -547,6 +548,16 @@ async function loadQuestions() {
     throw error
   }
 }
+
+// Play tracking: counts each card shown and logs how long the game lasted.
+// In online rooms only the host counts plays, or every phone would count the same card.
+const { cardShown } = useCardTracking({
+  game: 'most-likely-to',
+  countPlays: () => !isMultiplayer.value || !!isHost.value,
+  players: () => (isMultiplayer.value ? roomState.value?.players?.length ?? 0 : gameStore.players.length),
+  mode: isMultiplayer.value ? 'online' : 'local',
+});
+watch(() => question.value?.text, (t) => t && cardShown(t));
 
 onMounted(async () => {
   if (typeof window !== "undefined") {

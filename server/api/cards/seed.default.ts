@@ -20,7 +20,7 @@ const dos: C[] = Array.from({ length: 70 }).map((_, i) => ({
 const payload: C[] = [...truths, ...dares, ...dos];
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event);
+  await requireAdmin(event);
 
   const created = await prisma.gameCard.createMany({
     data: payload,

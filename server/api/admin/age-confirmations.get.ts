@@ -4,7 +4,7 @@ import { requireAdmin } from '~/server/utils/adminAuth'
 export default defineEventHandler(async (event) => {
   // Require admin authentication
   try {
-    requireAdmin(event)
+    await requireAdmin(event)
   } catch (authError: any) {
     throw createError({
       statusCode: 401,
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
         }
       }
     }
-    const limit = parseInt(String(query.limit || '50')) || 50
+    const limit = Math.min(100, Math.max(1, parseInt(String(query.limit || '50')) || 50))
     const skip = (page - 1) * limit
 
     // Get total count - handle case where model might not exist yet

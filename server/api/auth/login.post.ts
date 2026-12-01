@@ -1,58 +1,40 @@
 import bcrypt from 'bcryptjs'
-import jwt from 'jsonwebtoken'
 import prisma from '~/lib/prisma'
-import { JWT_SECRET } from '~/server/utils/jwtSecret'
+import { issueAdminSession } from '~/server/utils/adminAuth'
+import { assertLoginAllowed, clearLoginFailures, recordLoginFailure } from '~/server/utils/loginRateLimit'
+
+// Compared against when the username is unknown, so response timing
+// doesn't reveal which usernames exist.
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10)
 
 export default defineEventHandler(async (event) => {
-  const { username, password } = await readBody(event)
+  const body = await readBody<{ username?: unknown; password?: unknown; rememberMe?: unknown }>(event)
+  const username = typeof body?.username === 'string' ? body.username.trim() : ''
+  const password = typeof body?.password === 'string' ? body.password : ''
 
   if (!username || !password) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Username and password are required'
-    })
+    throw createError({ statusCode: 400, statusMessage: 'Username and password are required' })
   }
 
-  const admin = await prisma.admin.findUnique({
-    where: { username }
+  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const limitKey = `${ip}|${username.toLowerCase()}`
+  assertLoginAllowed(limitKey)
+
+  const admin = await prisma.admin.findFirst({
+    where: { username: { equals: username, mode: 'insensitive' } }
   })
 
-  if (!admin) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Invalid credentials'
-    })
+  const valid = await bcrypt.compare(password, admin?.password ?? DUMMY_HASH)
+  if (!admin || !valid) {
+    recordLoginFailure(limitKey)
+    throw createError({ statusCode: 401, statusMessage: 'Invalid username or password' })
   }
 
-  const isValidPassword = await bcrypt.compare(password, admin.password)
-  if (!isValidPassword) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Invalid credentials'
-    })
-  }
-
-  const token = jwt.sign(
-    {
-      adminId: admin.id,
-      username: admin.username
-    },
-    JWT_SECRET,
-    { expiresIn: '24h' }
-  )
-
-  setCookie(event, 'admin-token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    maxAge: 60 * 60 * 24 // 24 hours
-  })
+  clearLoginFailures(limitKey)
+  issueAdminSession(event, admin, body?.rememberMe === true)
 
   return {
     success: true,
-    user: {
-      id: admin.id,
-      username: admin.username
-    }
+    user: { id: admin.id, username: admin.username }
   }
 })

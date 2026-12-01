@@ -320,6 +320,8 @@ import { staggerReveal, flipTransition, punchScale, tickPulse, shake, celebrateB
 import { navigateTo } from "#app";
 
 const gameStore = useGameStore();
+// Logs how long the game lasted (no database cards to count in this game).
+useCardTracking({ game: "imposter", players: () => gameStore.players.length });
 const { trackPageView } = useAnalytics();
 
 const gamePhase = ref('setup'); // setup, reveal, playing, voting, result

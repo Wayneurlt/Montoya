@@ -190,6 +190,7 @@
           </div>
         </div>
       </div>
+      <CardFeedback v-if="currentCard && cardFlipped" game="truth-or-dare" :text="currentCard.text" class="-mt-2 mb-4" />
       <FlyingCard ref="flyerRef" />
       <!-- Complete/Reset Buttons -->
       <StickyActionBar v-if="currentCard && cardFlipped" class="mb-6">
@@ -665,6 +666,10 @@ async function loadQuestions() {
 }
 
 // Lifecycle Hooks
+// Play tracking: counts each card shown and logs how long the game lasted.
+const { cardShown } = useCardTracking({ game: "truth-or-dare", players: () => players.value.length });
+watch(() => (cardFlipped.value && currentCard.value) ? currentCard.value.text : null, (t) => t && cardShown(t));
+
 onMounted(async () => {
   if (typeof window !== "undefined") {
     trackPageView('truth-or-dare');

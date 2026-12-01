@@ -271,6 +271,8 @@ import { staggerReveal, flipTransition, punchScale, celebrateBurst } from "~/com
 import { navigateTo } from "#app";
 
 const gameStore = useGameStore();
+// Logs how long the game lasted (no database cards to count in this game).
+useCardTracking({ game: "mr-white", players: () => gameStore.players.length });
 const { trackPageView } = useAnalytics();
 
 const gamePhase = ref('setup'); // setup, reveal, playing, voting, result

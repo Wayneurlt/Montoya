@@ -10,7 +10,7 @@ import { spicyDareQuestions } from '~/data/questions/spicydare'
 import { doOrDrinkQuestions } from '~/data/questions/doordrink'
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event)
+  await requireAdmin(event)
 
   try {
 

@@ -177,6 +177,8 @@ import { staggerReveal, punchScale, tickPulse, shake } from "~/composables/useGa
 import { navigateTo } from "#app";
 
 const gameStore = useGameStore();
+// Logs how long the game lasted (no database cards to count in this game).
+useCardTracking({ game: "charades", players: () => gameStore.players.length });
 const { trackPageView } = useAnalytics();
 
 const MAX_TIME = 120; // 2 minutes

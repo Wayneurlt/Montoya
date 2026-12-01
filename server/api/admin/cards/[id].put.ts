@@ -1,27 +1,26 @@
 import prisma from '~/lib/prisma'
 import { requireAdmin } from '~/server/utils/adminAuth'
+import {
+  CARD_TYPES,
+  parseDrinkAmount, parseId, parseIntensity, parseOneOf, parseText, rethrowNotFound
+} from '~/server/utils/questionValidation'
 
 export default defineEventHandler(async (event) => {
-  // Require admin authentication
-  requireAdmin(event)
-  
-  const id = Number(getRouterParam(event, 'id'))
-  if (!id) throw createError({ statusCode: 400, statusMessage: 'Invalid id' })
+  await requireAdmin(event)
+  const id = parseId(getRouterParam(event, 'id'))
+  const body = await readBody<Record<string, unknown>>(event)
 
-  const body = await readBody<{ 
-    text?: string
-    intensity?: number
-    drinkAmount?: string
-  }>(event)
-
-  const updated = await prisma.gameCard.update({
-    where: { id },
-    data: {
-      ...(body.text !== undefined ? { text: body.text } : {}),
-      ...(body.intensity !== undefined ? { intensity: body.intensity } : {}),
-      ...(body.drinkAmount !== undefined ? { drinkAmount: body.drinkAmount } : {}),
-    },
-  })
-
-  return updated
+  try {
+    return await prisma.gameCard.update({
+      where: { id },
+      data: {
+        ...(body?.text !== undefined ? { text: parseText(body.text) } : {}),
+        ...(body?.intensity !== undefined ? { intensity: parseIntensity(body.intensity) } : {}),
+        ...(body?.drinkAmount !== undefined ? { drinkAmount: parseDrinkAmount(body.drinkAmount) } : {}),
+        ...(body?.type !== undefined ? { type: parseOneOf(body.type, CARD_TYPES, 'card type') } : {})
+      }
+    })
+  } catch (error) {
+    rethrowNotFound(error)
+  }
 })

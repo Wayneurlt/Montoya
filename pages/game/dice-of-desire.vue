@@ -347,6 +347,8 @@ import { staggerReveal, punchScale, tickPulse, shake, celebrateBurst } from "~/c
 // Sessionless: no server session polling
 
 const gameStore = useGameStore();
+// Logs how long the game lasted (no database cards to count in this game).
+useCardTracking({ game: "dice-of-desire", players: () => gameStore.players.length });
 
 // Dice faces + compatibility rules live in utils/diceOfDesire.ts (shared with multiplayer).
 

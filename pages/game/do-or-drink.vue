@@ -230,6 +230,7 @@
           </div>
         </div>
       </div>
+      <CardFeedback v-if="currentCard && cardFlipped" game="do-or-drink" :text="currentCard.text" class="-mt-2 mb-4" />
       <FlyingCard ref="flyerRef" />
 
       <!-- Tertiary action: demoted from a co-equal stacked button to a small
@@ -328,7 +329,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick, watch } from "vue";
 import { Icon } from "@iconify/vue";
 import { push } from "notivue";
 import gsap from "gsap";
@@ -851,6 +852,10 @@ async function loadQuestions() {
   challengeTracker = useDoOrDrinkTracker(questionTexts)
   challengeTracker.initializeTracker();
 }
+
+// Play tracking: counts each card shown and logs how long the game lasted.
+const { cardShown } = useCardTracking({ game: "do-or-drink", players: () => players.value.length });
+watch(() => (cardFlipped.value && currentCard.value) ? currentCard.value.text : null, (t) => t && cardShown(t));
 
 onMounted(async () => {
   if (typeof window !== "undefined") {

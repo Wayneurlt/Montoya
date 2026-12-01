@@ -2,7 +2,7 @@ import { requireAdmin } from '~/server/utils/adminAuth'
 import { realtimeAnalytics } from '~/server/utils/realtimeAnalytics'
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event)
+  await requireAdmin(event)
 
   try {
     const stats = realtimeAnalytics.getStats()

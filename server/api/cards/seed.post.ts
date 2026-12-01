@@ -2,7 +2,7 @@ import prisma from "~/lib/prisma";
 import { requireAdmin } from "~/server/utils/adminAuth";
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event);
+  await requireAdmin(event);
 
   const body = await readBody<{ cards: Array<{
     type: 'TRUTH' | 'DARE' | 'DO',

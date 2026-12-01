@@ -5,7 +5,7 @@ import { neverHaveIEverQuestions } from '~/data/questions/neverhaveiever'
 import { mostLikelyToQuestions } from '~/data/questions/mostlikelyto'
 
 export default defineEventHandler(async (event) => {
-  requireAdmin(event)
+  await requireAdmin(event)
 
   const payload: Array<{ gameType: 'NEVER_HAVE_I_EVER' | 'MOST_LIKELY_TO' | 'WOULD_YOU_RATHER'; text: string; intensity?: number; isActive?: boolean }> = []
 

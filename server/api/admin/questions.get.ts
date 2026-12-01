@@ -3,7 +3,7 @@ import { requireAdmin } from '~/server/utils/adminAuth'
 
 export default defineEventHandler(async (event) => {
   // Require admin authentication
-  requireAdmin(event)
+  await requireAdmin(event)
   const query = getQuery(event)
   const gameType = query.gameType as string | undefined
   const search = query.search as string | undefined

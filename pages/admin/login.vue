@@ -3,27 +3,32 @@
     <div class="max-w-md w-full">
       <!-- Logo/Icon Section -->
       <div class="text-center mb-8">
-        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-4 shadow-lg">
+        <div class="avatar !flex mx-auto h-16 w-16 mb-5">
           <Icon name="i-heroicons-lock-closed" class="h-8 w-8 text-white" />
         </div>
-        <h1 class="text-4xl font-bold text-white mb-2 tracking-tight">Admin Login</h1>
-        <p class="text-white/70 text-sm">Sign in to access the admin dashboard</p>
+        <div class="eyebrow mb-3">Staff only</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold leading-[1] text-paper mb-3">Admin <span class="text-gradient">login</span></h1>
+        <p class="text-paper/55 text-sm">Sign in to access the admin dashboard</p>
+        <p v-if="route.query.redirect" class="mt-3 inline-flex items-center gap-1.5 text-xs text-volt bg-volt/10 border border-volt/30 rounded-full px-3 py-1">
+          <Icon name="i-heroicons-clock" class="h-3.5 w-3.5" />
+          Sign in to continue where you left off
+        </p>
       </div>
 
       <!-- Login Card -->
-      <div class="card-poster p-8">
+      <div class="card-poster p-6 sm:p-8">
         <form @submit.prevent="handleLogin" class="space-y-6">
           <!-- Username Field -->
           <div>
-            <label for="username" class="flex items-center gap-2 text-sm font-semibold text-white/90 mb-2">
+            <label for="username" class="field-label flex items-center gap-2">
               <Icon name="i-heroicons-user" class="h-4 w-4" />
-              Username
+              Username or email
             </label>
             <UInput
               id="username"
               v-model="form.username"
               type="text"
-              placeholder="Enter your username"
+              placeholder="you@example.com"
               :disabled="loading"
               :class="['w-full', { 'border-wine/60': errors.username }]"
               icon="i-heroicons-user-circle"
@@ -41,7 +46,7 @@
 
           <!-- Password Field -->
           <div>
-            <label for="password" class="flex items-center gap-2 text-sm font-semibold text-white/90 mb-2">
+            <label for="password" class="field-label flex items-center gap-2">
               <Icon name="i-heroicons-key" class="h-4 w-4" />
               Password
             </label>
@@ -86,21 +91,21 @@
                   :disabled="loading"
                   class="sr-only peer"
                 />
-                <div class="relative w-11 h-6 bg-white/20 rounded-full peer peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-white/50 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed transition-colors duration-200 peer-checked:bg-primary-500">
+                <div class="relative w-11 h-6 bg-white/20 rounded-full peer peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-white/50 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed transition-colors duration-200 peer-checked:bg-hot">
                   <div class="absolute top-0.5 left-0.5 bg-white rounded-full h-5 w-5 shadow-md transition-transform duration-200 peer-checked:translate-x-5"></div>
                 </div>
               </div>
-              <span class="text-sm text-white/80 group-hover:text-white/90 transition-colors select-none">Remember me</span>
+              <span class="text-sm text-paper/75 group-hover:text-paper transition-colors select-none">Stay signed in 30 days</span>
             </label>
             <button
               type="button"
               @click="showForgotHint = true"
-              class="text-sm text-white/70 hover:text-white/90 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 rounded px-2 py-1"
+              class="text-sm text-paper/60 hover:text-paper transition-colors focus:outline-none focus:ring-2 focus:ring-hot/50 rounded-full px-2 py-1"
             >
               Forgot password?
             </button>
           </div>
-          <p v-if="showForgotHint" class="text-xs text-white/60 mt-1">
+          <p v-if="showForgotHint" class="text-xs text-paper/55 mt-1">
             Contact your administrator to reset your password.
           </p>
 
@@ -138,12 +143,12 @@
             :disabled="loading || !isFormValid"
             color="primary"
             size="xl"
-            class="w-full font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
+            class="btn btn-primary w-full !rounded-full"
             :class="{ 'opacity-50 cursor-not-allowed': !isFormValid && !loading }"
           >
             <template v-if="!loading">
               <Icon name="i-heroicons-arrow-right-on-rectangle" class="h-5 w-5 mr-2" />
-              Sign In
+              Sign in
             </template>
             <template v-else>
               <Icon name="i-heroicons-arrow-path" class="h-5 w-5 mr-2 animate-spin" />
@@ -156,17 +161,17 @@
         <div class="mt-6 pt-6 border-t border-white/10">
           <NuxtLink
             to="/"
-            class="flex items-center justify-center gap-2 text-white/70 hover:text-white/90 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 rounded-lg px-3 py-2"
+            class="nav-chip w-full justify-center"
           >
             <Icon name="i-heroicons-arrow-left" class="h-4 w-4" />
-            Back to Home
+            Back to home
           </NuxtLink>
         </div>
       </div>
 
       <!-- Security Notice -->
       <div class="mt-6 text-center">
-        <p class="text-white/50 text-xs flex items-center justify-center gap-1.5">
+        <p class="text-paper/45 text-xs flex items-center justify-center gap-1.5">
           <Icon name="i-heroicons-shield-check" class="h-3.5 w-3.5" />
           Secure admin access only
         </p>
@@ -180,6 +185,8 @@ definePageMeta({
   layout: false,
   middleware: 'guest'
 })
+
+const route = useRoute()
 
 const form = reactive({
   username: '',
@@ -246,14 +253,15 @@ async function handleLogin() {
     })
 
     if (response.success) {
-      // Redirect to admin dashboard
-      await navigateTo('/admin')
+      useState('admin-user').value = response.user
+      const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+      // Only follow redirects back into the admin area.
+      await navigateTo(redirect.startsWith('/admin') && !redirect.startsWith('/admin/login') ? redirect : '/admin')
     }
   } catch (err: any) {
-    console.error('Login error:', err)
-    error.value = err.data?.message || err.message || 'Invalid credentials. Please try again.'
-    
-    // Clear password field on error for security
+    const status = err?.statusCode ?? err?.response?.status
+    error.value = err?.data?.statusMessage || err?.data?.message ||
+      (status === 429 ? 'Too many attempts. Please wait and try again.' : 'Invalid username or password.')
     form.password = ''
   } finally {
     loading.value = false
