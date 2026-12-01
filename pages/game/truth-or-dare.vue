@@ -10,51 +10,57 @@
       class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10"
     >
       <!-- Header -->
-      <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-6">
-        <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:home" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Home</span>
+      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-6">
+        <div class="flex gap-2 min-w-0">
+          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
+            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+            <span>Back</span>
           </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Back</span>
+          <NuxtLink to="/" class="nav-chip" aria-label="Home">
+            <Icon icon="mdi:home" class="w-4 h-4" />
+            <span class="hidden sm:inline">Home</span>
           </NuxtLink>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-          <span
-            class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide"
-            :class="
-              gameMode === 'free-for-all'
-                ? 'bg-hot/15 text-hot border-hot/30'
-                : gameMode === 'relationship'
-                ? 'bg-volt/15 text-volt border-volt/30'
-                : 'bg-paper/10 text-paper border-paper/20'
-            "
-          >
-            {{ gameMode === "free-for-all" ? "Free-for-All" : gameMode === "relationship" ? "Paired" : "Teams" }}
-          </span>
-        </div>
+        <span
+          class="badge-stamp text-[10px] px-3 py-1.5 border shrink-0"
+          :class="
+            gameMode === 'free-for-all'
+              ? 'border-hot/40 text-hot bg-hot/10'
+              : gameMode === 'relationship'
+              ? 'border-volt/40 text-volt bg-volt/10'
+              : 'border-iris/40 text-paper bg-iris/10'
+          "
+        >
+          <Icon
+            :icon="gameMode === 'free-for-all' ? 'mdi:account-group' : gameMode === 'relationship' ? 'mdi:heart-multiple' : 'mdi:account-multiple'"
+            class="w-3.5 h-3.5"
+          />
+          {{ gameMode === "free-for-all" ? "Free-for-All" : gameMode === "relationship" ? "Paired" : "Teams" }}
+        </span>
       </div>
 
       <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-8">
-        <h1
-          class="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase mb-4 text-paper"
-        >
-          Truth <span class="text-hot">or</span> Dare
+      <div ref="titleBlockRef" class="text-center mb-7 sm:mb-8">
+        <p class="eyebrow mb-3">Pass &amp; play</p>
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
+          Truth <span class="text-gradient">or</span> Dare
         </h1>
-        <p class="text-paper/60 text-sm font-medium">Choose your challenge and answer honestly!</p>
+        <p class="text-paper/55 text-sm sm:text-base">Choose your challenge and answer honestly.</p>
       </div>
 
       <!-- Current Player -->
-      <div ref="turnBlockRef" class="card-poster p-4 mb-6">
-        <div class="text-center">
-          <div class="text-xs font-display uppercase tracking-wider text-paper/50 mb-1">Current Turn</div>
-          <div class="text-xl font-bold font-display uppercase flex items-center justify-center gap-2 min-w-0">
-            <span class="truncate">{{ currentPlayer?.name }}</span>
-            <span class="text-2xl flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : '♀' }}</span>
+      <div ref="turnBlockRef" class="card-poster p-4 sm:p-5 mb-6 overflow-hidden">
+        <div class="flex items-center justify-center gap-4">
+          <div class="avatar w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl">
+            {{ currentPlayer?.name?.charAt(0)?.toUpperCase() }}
+          </div>
+          <div class="text-left min-w-0">
+            <div class="eyebrow !text-[10px]">Now playing</div>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-2xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</span>
+              <span class="text-2xl flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : '♀' }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -84,127 +90,126 @@
       </div>
 
       <!-- Loading State -->
-      <div v-if="questionsLoading" class="mb-6 card-poster p-4 text-center">
-        <div class="flex items-center justify-center gap-3">
-          <Icon icon="svg-spinners:3-dots-fade" class="w-6 h-6 text-hot" />
-          <span class="font-medium">Loading questions from database...</span>
+      <div v-if="questionsLoading" class="mb-6 card-poster p-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-hot/15 grid place-items-center shrink-0">
+            <Icon icon="svg-spinners:3-dots-fade" class="w-6 h-6 text-hot" />
+          </span>
+          <span class="font-medium text-paper/80">Loading questions from database...</span>
         </div>
       </div>
 
       <!-- Error State -->
-      <div v-if="questionsError" class="mb-6 card-poster border-hot/40 p-4">
+      <div v-if="questionsError" class="mb-6 card-poster p-4">
         <div class="flex items-start gap-3">
-          <Icon icon="mdi:alert-circle" class="w-6 h-6 text-hot flex-shrink-0 mt-0.5" />
-          <div>
-            <p class="font-bold font-display uppercase text-hot mb-1">Questions Not Loaded</p>
-            <p class="text-sm text-paper/80 mb-2">{{ questionsError }}</p>
+          <span class="w-10 h-10 rounded-xl bg-wine/15 grid place-items-center shrink-0">
+            <Icon icon="mdi:alert-circle" class="w-5 h-5 text-wine" />
+          </span>
+          <div class="min-w-0">
+            <p class="font-display font-extrabold text-wine mb-1">Questions not loaded</p>
+            <p class="text-sm text-paper/80 mb-2 break-words">{{ questionsError }}</p>
             <p class="text-xs text-paper/50">Using fallback questions. Please seed your database with questions.</p>
           </div>
         </div>
       </div>
 
-      <!-- Flip Stage: face-down card choices <-> revealed question card -->
-      <div ref="flipStageRef" class="flip-stage mb-6">
-        <div ref="flipInnerRef" class="flip-inner">
-          <!-- Face-down cards: pick one -->
-          <div v-if="!currentCard || !cardFlipped" class="grid grid-cols-2 gap-4 max-w-sm mx-auto">
-            <button
-              ref="truthButtonRef"
-              @click="handleDraw('TRUTH', $event)"
-              :disabled="isDrawing || questionsLoading"
-              class="playing-card is-hot shadow-hard hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <div class="playing-card-pattern"></div>
-              <div class="card-index card-index-tl"><Icon icon="mdi:chat-question" class="w-3.5 h-3.5" />T</div>
-              <div class="card-index card-index-br"><Icon icon="mdi:chat-question" class="w-3.5 h-3.5" />T</div>
-              <div v-if="isDrawing && selectedCardType === 'TRUTH'" class="absolute inset-0 flex items-center justify-center bg-black/20">
-                <Icon icon="svg-spinners:3-dots-fade" class="w-8 h-8" />
-              </div>
-              <div v-else class="playing-card-medallion">
-                <span><Icon icon="mdi:chat-question" class="w-7 h-7" /></span>
-              </div>
-              <span class="absolute bottom-4 inset-x-0 text-center font-display font-bold uppercase tracking-wide text-sm">Truth</span>
-            </button>
-            <button
-              ref="dareButtonRef"
-              @click="handleDraw('DARE', $event)"
-              :disabled="isDrawing || questionsLoading"
-              class="playing-card is-volt shadow-hard hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <div class="playing-card-pattern"></div>
-              <div class="card-index card-index-tl"><Icon icon="mdi:fire" class="w-3.5 h-3.5" />D</div>
-              <div class="card-index card-index-br"><Icon icon="mdi:fire" class="w-3.5 h-3.5" />D</div>
-              <div v-if="isDrawing && selectedCardType === 'DARE'" class="absolute inset-0 flex items-center justify-center bg-black/20">
-                <Icon icon="svg-spinners:3-dots-fade" class="w-8 h-8" />
-              </div>
-              <div v-else class="playing-card-medallion">
-                <span><Icon icon="mdi:fire" class="w-7 h-7" /></span>
-              </div>
-              <span class="absolute bottom-4 inset-x-0 text-center font-display font-bold uppercase tracking-wide text-sm">Dare</span>
-            </button>
+      <!-- The table: a Truth deck and a Dare deck. Drawing lifts the top card
+           and flies it face-up into the play slot; finishing sends it back to
+           the bottom of its deck. -->
+      <div ref="flipStageRef" class="mb-6">
+        <div class="grid grid-cols-2 gap-5 sm:gap-8 max-w-[290px] sm:max-w-sm mx-auto">
+          <div class="text-center">
+            <CardDeck
+              ref="truthDeckRef"
+              tone="hot"
+              label="Truth"
+              index="T"
+              icon="mdi:chat-question"
+              :disabled="questionsLoading || isDrawing || !!currentCard"
+              :dim="!!currentCard && cardFlipped"
+              @draw="handleDraw('TRUTH', $event)"
+            />
           </div>
+          <div class="text-center">
+            <CardDeck
+              ref="dareDeckRef"
+              tone="volt"
+              label="Dare"
+              index="D"
+              icon="mdi:fire"
+              :disabled="questionsLoading || isDrawing || !!currentCard"
+              :dim="!!currentCard && cardFlipped"
+              @draw="handleDraw('DARE', $event)"
+            />
+          </div>
+        </div>
+        <p v-if="!currentCard" class="mt-4 text-center text-sm text-paper/45">
+          Tap a deck to draw a card
+        </p>
 
-          <!-- Revealed card face -->
-          <div v-if="currentCard && cardFlipped" class="max-w-md mx-auto">
-            <div class="card-face p-8 md:p-10 min-h-[280px] flex items-center justify-center"
-              :class="{ 'is-volt': currentCard.type === 'DARE' }">
-              <div class="card-index card-index-tl" :class="currentCard.type === 'DARE' ? 'text-volt' : 'text-hot'">
-                <Icon :icon="currentCard.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-3.5 h-3.5" />
-                {{ currentCard.type === 'TRUTH' ? 'T' : 'D' }}
-              </div>
-              <div class="card-index card-index-br" :class="currentCard.type === 'DARE' ? 'text-volt' : 'text-hot'">
-                <Icon :icon="currentCard.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-3.5 h-3.5" />
-                {{ currentCard.type === 'TRUTH' ? 'T' : 'D' }}
-              </div>
+        <!-- Play slot: the real card. Hidden while a FlyingCard is landing on
+             it or carrying it away, so the hand-off is seamless. -->
+        <div
+          v-if="currentCard"
+          ref="playSlotRef"
+          class="max-w-md mx-auto mt-7"
+          :style="{ visibility: cardFlipped ? 'visible' : 'hidden' }"
+        >
+          <div class="card-face p-8 md:p-10 min-h-[280px] flex items-center justify-center"
+            :class="{ 'is-volt': currentCard.type === 'DARE' }">
+            <div class="card-index card-index-tl" :class="currentCard.type === 'DARE' ? 'text-volt' : 'text-hot'">
+              <Icon :icon="currentCard.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-3.5 h-3.5" />
+              {{ currentCard.type === 'TRUTH' ? 'T' : 'D' }}
+            </div>
+            <div class="card-index card-index-br" :class="currentCard.type === 'DARE' ? 'text-volt' : 'text-hot'">
+              <Icon :icon="currentCard.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-3.5 h-3.5" />
+              {{ currentCard.type === 'TRUTH' ? 'T' : 'D' }}
+            </div>
 
-              <div class="text-center w-full">
-                <!-- Type Badge -->
-                <div class="mb-6 flex justify-center">
-                  <div ref="typeBadgeRef" class="badge-stamp px-6 py-3 text-lg"
-                    :class="currentCard.type === 'TRUTH' ? 'bg-hot text-paper' : 'bg-volt text-ink'">
-                    <Icon :icon="currentCard.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-6 h-6" />
-                    {{ currentCard.type === 'TRUTH' ? 'TRUTH' : 'DARE' }}
-                  </div>
+            <div class="text-center w-full">
+              <div class="mb-6 flex justify-center">
+                <div ref="typeBadgeRef" class="badge-stamp px-6 py-3 text-lg"
+                  :class="currentCard.type === 'TRUTH' ? 'bg-hot text-paper' : 'bg-volt text-ink'">
+                  <Icon :icon="currentCard.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-6 h-6" />
+                  {{ currentCard.type === 'TRUTH' ? 'TRUTH' : 'DARE' }}
                 </div>
+              </div>
 
-                <!-- Question Text -->
-                <p ref="questionTextRef" class="font-display text-xl md:text-3xl font-bold mb-6 leading-relaxed px-2 text-paper">
-                  {{ currentCard.text }}
+              <p ref="questionTextRef" class="font-display text-xl md:text-3xl font-extrabold mb-6 leading-snug px-2 text-paper break-words">
+                {{ currentCard.text }}
+              </p>
+
+              <div v-if="currentCard.target" class="bg-white/5 border border-white/10 rounded-2xl p-4 max-w-sm mx-auto">
+                <p class="text-base font-medium flex items-center justify-center gap-2 text-paper">
+                  <Icon icon="mdi:account-arrow-right" class="w-5 h-5 text-hot" />
+                  To: {{ currentCard.target.name }}
+                  <span class="text-xl">{{ currentCard.target.gender === "male" ? "♂" : "♀" }}</span>
                 </p>
-
-                <!-- Target (if applicable) -->
-                <div v-if="currentCard.target" class="bg-white/5 border border-white/10 rounded-md p-4 max-w-sm mx-auto">
-                  <p class="text-base font-medium flex items-center justify-center gap-2 text-paper">
-                    <Icon icon="mdi:account-arrow-right" class="w-5 h-5 text-hot" />
-                    To: {{ currentCard.target.name }}
-                    <span class="text-xl">{{ currentCard.target.gender === "male" ? "♂" : "♀" }}</span>
-                  </p>
-                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-
+      <FlyingCard ref="flyerRef" />
       <!-- Complete/Reset Buttons -->
       <StickyActionBar v-if="currentCard && cardFlipped" class="mb-6">
         <div class="grid grid-cols-1 gap-3 w-full">
           <button
             ref="completeButtonRef"
             @click="handleCompleteChallenge($event)"
-          class="w-full bg-volt text-ink shadow-hard hover:brightness-110 py-4 rounded-lg font-display font-bold uppercase tracking-wide text-lg transition-[filter] flex items-center justify-center gap-2"
+            class="btn btn-primary is-volt"
           >
-          <Icon icon="mdi:check-bold" class="w-6 h-6" />
-            Challenge Completed!
+            <Icon icon="mdi:check-bold" class="w-6 h-6" />
+            Challenge completed!
           </button>
           <button
             @click="handleResetCard($event)"
             :disabled="skipsThisPrompt >= MAX_SKIPS_PER_PROMPT"
             :title="skipsThisPrompt >= MAX_SKIPS_PER_PROMPT ? 'No more re-rolls for this turn' : `${MAX_SKIPS_PER_PROMPT - skipsThisPrompt} re-roll${MAX_SKIPS_PER_PROMPT - skipsThisPrompt === 1 ? '' : 's'} left`"
-          class="w-full bg-card hover:bg-white/5 border border-white/10 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-card"
+            class="btn btn-secondary"
           >
-          <Icon icon="mdi:refresh" class="w-5 h-5" />
-            Choose Different Card
+            <Icon icon="mdi:refresh" class="w-5 h-5" />
+            Choose a different card
           </button>
         </div>
       </StickyActionBar>
@@ -214,7 +219,7 @@
         <div class="flex justify-between items-center mb-2">
           <div class="flex items-center gap-2">
             <Icon icon="mdi:timer-sand" class="w-5 h-5 text-hot" />
-            <span class="font-display uppercase tracking-wide text-sm">Hesitation Timer</span>
+            <span class="eyebrow !text-[10px] before:!hidden">Hesitation timer</span>
           </div>
           <span
             ref="timerNumberRef"
@@ -233,16 +238,16 @@
       </div>
 
       <!-- Game Log: collapsed by default so it doesn't eat gameplay space -->
-      <div class="card-poster overflow-hidden">
+      <div class="card-poster overflow-hidden" data-aos="fade-up">
         <button
           type="button"
           @click="toggleLog"
-          class="w-full flex items-center justify-between p-4 font-display uppercase tracking-wide text-sm text-paper/70"
+          class="w-full flex items-center justify-between p-4 text-paper/70 hover:text-paper transition-colors"
         >
-          <span class="flex items-center gap-2">
-            <Icon icon="mdi:history" class="w-5 h-5" />
-            <span>Game Log</span>
-            <span v-if="gameHistory.length" class="bg-white/10 text-paper/60 text-xs px-2 py-0.5 rounded-full normal-case tracking-normal font-sans font-medium">{{ gameHistory.length }}</span>
+          <span class="flex items-center gap-2.5">
+            <Icon icon="mdi:history" class="w-5 h-5 text-hot" />
+            <span class="eyebrow before:!hidden">Game log</span>
+            <span v-if="gameHistory.length" class="bg-white/10 text-paper/60 text-xs px-2 py-0.5 rounded-full font-medium">{{ gameHistory.length }}</span>
           </span>
           <Icon icon="mdi:chevron-down" class="w-5 h-5 transition-transform duration-200" :class="{ 'rotate-180': logExpanded }" />
         </button>
@@ -251,7 +256,7 @@
             <li
               v-for="(log, index) in gameHistory"
               :key="index"
-              class="py-2 px-3 rounded-md bg-white/5"
+              class="py-2 px-3 rounded-xl bg-white/[0.04]"
             >
               <div class="flex items-start gap-2">
                 <Icon
@@ -320,6 +325,12 @@ const timerNumberRef = ref(null);
 const typeBadgeRef = ref(null);
 const questionTextRef = ref(null);
 const logBodyRef = ref(null);
+// Card table
+const truthDeckRef = ref(null);
+const dareDeckRef = ref(null);
+const playSlotRef = ref(null);
+const flyerRef = ref(null);
+const deckFor = (type) => (type === 'DARE' ? dareDeckRef.value : truthDeckRef.value);
 
 // Initialize question trackers
 let normalTruthTracker = null;
@@ -396,7 +407,8 @@ const getRandomTarget = () => {
 };
 
 const drawSpecificCard = async (type) => {
-  if (isDrawing.value || (currentCard.value && currentCard.value.type !== type)) {
+  // One card on the table at a time; ignore taps mid-flight.
+  if (isDrawing.value || currentCard.value) {
     return;
   }
 
@@ -420,10 +432,20 @@ const drawSpecificCard = async (type) => {
 
   gameStore.addPromptToHistory(content);
 
-  await flipTransition(flipInnerRef.value, () => {
-    currentCard.value = nextCard;
+  // Put the real card in its slot (hidden), then fly the top card of the
+  // deck onto it, turning it face-up.
+  currentCard.value = nextCard;
+  cardFlipped.value = false;
+  await nextTick();
+  try {
+    await flyerRef.value?.reveal({
+      deck: deckFor(type),
+      faceEl: playSlotRef.value,
+      onLand: () => { cardFlipped.value = true; },
+    });
+  } finally {
     cardFlipped.value = true;
-  });
+  }
 
   // Reveal beat: the type badge pops in, then the question text settles in —
   // gives the flip a second, slower "unveil" instead of everything appearing at once.
@@ -457,12 +479,8 @@ const handleResetCard = (evt) => {
 const resetCard = () => {
   if (skipsThisPrompt.value >= MAX_SKIPS_PER_PROMPT) return;
   skipsThisPrompt.value++;
-  flipTransition(flipInnerRef.value, () => {
-    currentCard.value = null;
-    cardFlipped.value = false;
-    selectedCardType.value = '';
-  });
   resetHesitationTimer();
+  returnCardToDeck();
 };
 
 const startHesitationTimer = () => {
@@ -498,13 +516,31 @@ const completeChallenge = () => {
   nextTurn();
 };
 
-const nextTurn = () => {
-  skipsThisPrompt.value = 0;
-  flipTransition(flipInnerRef.value, () => {
+// Send the card in play back to the bottom of the deck it came from.
+const returnCardToDeck = async () => {
+  const card = currentCard.value;
+  if (!card || isDrawing.value) return;
+  isDrawing.value = true;
+  try {
+    await flyerRef.value?.returnTo({
+      deck: deckFor(card.type),
+      faceEl: playSlotRef.value,
+      // Only hide it while it's in the air; removing it would reflow the page
+      // (and move the decks) mid-flight. It's cleared once it's tucked away.
+      onLift: () => { cardFlipped.value = false; },
+    });
+  } finally {
+    // Whatever happened to the animation, the table must end up clear.
     currentCard.value = null;
     cardFlipped.value = false;
     selectedCardType.value = '';
-  });
+    isDrawing.value = false;
+  }
+};
+
+const nextTurn = () => {
+  skipsThisPrompt.value = 0;
+  returnCardToDeck();
 };
 
 // Load questions from database

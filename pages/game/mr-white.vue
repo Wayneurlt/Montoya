@@ -12,94 +12,127 @@
       <!-- Home Button -->
       <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-6">
         <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:home" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Home</span>
+          <NuxtLink to="/" class="nav-chip flex-1 sm:flex-initial justify-center">
+            <Icon icon="mdi:home" class="w-4 h-4" />
+            <span>Home</span>
           </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Back</span>
+          <NuxtLink to="/setup?step=game-selection" class="nav-chip flex-1 sm:flex-initial justify-center">
+            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+            <span>Back</span>
           </NuxtLink>
         </div>
 
-        <span class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide bg-paper/10 text-paper border-paper/20 flex items-center gap-1.5 whitespace-nowrap w-fit">
+        <span class="badge-stamp text-[10px] px-3 py-1.5 bg-white/5 text-paper/80 border border-white/15 whitespace-nowrap w-fit self-center sm:self-auto">
           <Icon icon="mdi:account-group" class="w-3.5 h-3.5" />
-          Family Mode
+          Family mode
         </span>
       </div>
 
       <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-8">
-        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase mb-4 text-paper flex items-center justify-center gap-3">
-          <Icon icon="mdi:incognito" class="w-9 h-9 sm:w-11 sm:h-11 text-hot" />
-          Mr. White
+      <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
+        <div class="eyebrow mb-3">
+          <Icon icon="mdi:incognito" class="w-4 h-4 text-hot" />
+          Spot the odd one out
+        </div>
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
+          Mr. <span class="text-gradient">White</span>
         </h1>
-        <p class="text-paper/60 text-sm font-medium px-2">Find the person with the different word!</p>
+        <p class="text-paper/55 text-sm font-medium px-2">Find the person with the different word.</p>
       </div>
 
       <!-- Game Phase: Setup -->
       <div v-if="gamePhase === 'setup'" class="space-y-4 sm:space-y-5 md:space-y-6">
-        <div class="card-poster p-4 sm:p-5 md:p-6">
-          <h3 class="font-display uppercase tracking-wide font-bold text-lg sm:text-xl mb-3 sm:mb-4">How to Play</h3>
-          <ul class="space-y-2 text-sm sm:text-base">
-            <li class="flex gap-2">
-              <span class="text-hot font-display font-bold">1.</span>
-              <span>Everyone gets a word, but one person gets a similar word</span>
+        <div class="card-poster p-5 sm:p-6">
+          <div class="eyebrow mb-2">Rules</div>
+          <h3 class="font-display font-extrabold text-2xl mb-4">How to play</h3>
+          <ol class="space-y-3 text-sm sm:text-base text-paper/80">
+            <li class="flex gap-3 items-start">
+              <span class="avatar w-7 h-7 text-xs">1</span>
+              <span class="pt-0.5">Everyone gets a word, but one person gets a similar word</span>
             </li>
-            <li class="flex gap-2">
-              <span class="text-hot font-display font-bold">2.</span>
-              <span>Tap your card to see your word (others won't see it)</span>
+            <li class="flex gap-3 items-start">
+              <span class="avatar w-7 h-7 text-xs">2</span>
+              <span class="pt-0.5">Tap your card to see your word (others won't see it)</span>
             </li>
-            <li class="flex gap-2">
-              <span class="text-hot font-display font-bold">3.</span>
-              <span>Take turns giving hints about your word</span>
+            <li class="flex gap-3 items-start">
+              <span class="avatar w-7 h-7 text-xs">3</span>
+              <span class="pt-0.5">Take turns giving hints about your word</span>
             </li>
-            <li class="flex gap-2">
-              <span class="text-hot font-display font-bold">4.</span>
-              <span>Find the person with the different word!</span>
+            <li class="flex gap-3 items-start">
+              <span class="avatar w-7 h-7 text-xs">4</span>
+              <span class="pt-0.5">Find the person with the different word!</span>
             </li>
-            <li class="flex gap-2">
-              <span class="text-hot font-display font-bold">5.</span>
-              <span>Vote to expose Mr. White</span>
+            <li class="flex gap-3 items-start">
+              <span class="avatar is-volt w-7 h-7 text-xs">5</span>
+              <span class="pt-0.5">Vote to expose Mr. White</span>
             </li>
-          </ul>
+          </ol>
         </div>
 
         <button
           @click="handleStartGame($event)"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 py-4 sm:py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg sm:text-xl transition-[filter]"
+          class="btn btn-primary text-lg"
         >
-          Start Game
+          <Icon icon="mdi:play" class="w-6 h-6" />
+          Start game
         </button>
       </div>
 
       <!-- Game Phase: Reveal -->
       <div v-if="gamePhase === 'reveal'" class="space-y-4 sm:space-y-5 md:space-y-6">
         <div class="text-center mb-2">
-          <p class="text-base sm:text-lg text-paper/70">
+          <p class="text-sm sm:text-base text-paper/55 max-w-sm mx-auto">
             Pass the device around. Each player taps their card to see their word.
           </p>
         </div>
 
-        <!-- Flip Stage: face-down player card <-> revealed word card -->
-        <div ref="flipStageRef" class="flip-stage mb-2">
-          <div ref="flipInnerRef" class="flip-inner">
-            <!-- No player queued: advance to the next one -->
-            <div v-if="!currentReveal" class="text-center py-8 sm:py-10">
-              <button
-                @click="handleRevealNext($event)"
-                class="bg-hot text-paper shadow-hard hover:brightness-110 px-8 sm:px-10 md:px-12 py-4 sm:py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg sm:text-xl transition-[filter]"
-              >
-                {{ revealIndex === 0 ? 'Start Revealing' : 'Next Player' }}
-              </button>
-            </div>
+        <!-- The table: a Words deck. Each player is dealt a card face-down
+             (with their name), flips it in place to see their word, then it
+             goes back to the bottom of the deck before the phone is passed. -->
+        <div class="mb-2">
+          <div class="w-[118px] sm:w-[132px] mx-auto">
+            <CardDeck
+              ref="roleDeckRef"
+              tone="volt"
+              label="Words"
+              index="W"
+              icon="mdi:incognito"
+              :disabled="cardBusy || !!currentReveal"
+              :dim="!!currentReveal && cardShown"
+              @draw="handleRevealNext"
+            />
+          </div>
 
-            <!-- Face-down: shows whose turn it is -->
-            <div v-else-if="!wordRevealed" class="max-w-[220px] mx-auto">
+          <!-- Between players: who gets dealt next -->
+          <div v-if="!currentReveal" class="text-center pt-6 pb-2">
+            <p class="text-paper/55 text-sm mb-1">{{ revealIndex === 0 ? 'First up' : 'Pass the phone to' }}</p>
+            <p class="font-display text-3xl font-extrabold text-paper mb-5 truncate px-4">{{ nextRevealName }}</p>
+            <button
+              @click="handleRevealNext"
+              :disabled="cardBusy"
+              class="btn btn-primary !w-auto px-10 text-lg"
+            >
+              <Icon icon="mdi:cards-playing-outline" class="w-6 h-6" />
+              Deal {{ nextRevealName }}'s card
+            </button>
+          </div>
+
+          <!-- The dealt card (hidden while a FlyingCard lands on it or carries
+               it away). Sized to the card so flight shapes match exactly. -->
+          <div
+            v-else
+            ref="roleSlotRef"
+            class="flip-stage mx-auto mt-7"
+            :class="wordRevealed ? 'max-w-md w-full' : 'w-[230px]'"
+            :style="{ visibility: cardShown ? 'visible' : 'hidden' }"
+          >
+            <div ref="flipInnerRef" class="flip-inner">
+              <!-- Face-down: whose card this is -->
               <button
+                v-if="!wordRevealed"
                 ref="revealCardButtonRef"
                 @click="handleRevealWord($event)"
-                class="playing-card is-hot shadow-hard hover:brightness-110 w-full"
+                class="playing-card is-volt w-full"
               >
                 <div class="playing-card-pattern"></div>
                 <div class="card-index card-index-tl"><Icon icon="mdi:account" class="w-3.5 h-3.5" />P</div>
@@ -107,43 +140,42 @@
                 <div class="playing-card-medallion">
                   <span><Icon icon="mdi:account" class="w-7 h-7" /></span>
                 </div>
-                <span class="absolute bottom-4 inset-x-0 text-center font-display font-bold uppercase tracking-wide text-sm px-2 truncate">{{ currentReveal.player.name }}</span>
+                <span class="absolute bottom-5 inset-x-0 text-center font-display font-extrabold text-lg px-4 truncate z-[1]">{{ currentReveal.player.name }}</span>
               </button>
-              <p class="text-center text-paper/50 text-xs mt-3 font-display uppercase tracking-wide">Tap to reveal your word</p>
-            </div>
 
-            <!-- Revealed word -->
-            <div v-else class="max-w-md mx-auto">
-              <div class="card-face is-volt p-6 sm:p-8 md:p-10 min-h-[280px] flex items-center justify-center">
+              <!-- Revealed word -->
+              <div v-else class="card-face is-volt p-6 sm:p-8 md:p-10 min-h-[300px] flex items-center justify-center">
                 <div class="card-index card-index-tl text-volt"><Icon icon="mdi:cards" class="w-3.5 h-3.5" />W</div>
                 <div class="card-index card-index-br text-volt"><Icon icon="mdi:cards" class="w-3.5 h-3.5" />W</div>
 
                 <div class="text-center w-full space-y-3 sm:space-y-4">
-                  <p class="text-sm sm:text-base text-paper/70">Your word is:</p>
-                  <p class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-paper">{{ getPlayerWord(currentReveal.player.id) }}</p>
-                  <p class="text-xs sm:text-sm text-paper/60 mt-2">Give subtle hints without being obvious!</p>
+                  <div class="eyebrow !text-[10px] before:!hidden">Your secret word</div>
+                  <p class="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1] text-gradient break-words py-1">{{ getPlayerWord(currentReveal.player.id) }}</p>
+                  <p class="text-xs sm:text-sm text-paper/55 pt-1">Give subtle hints without being obvious!</p>
                 </div>
               </div>
             </div>
           </div>
+          <p v-if="currentReveal && !wordRevealed && cardShown" class="text-center mt-4"><span class="eyebrow !text-[10px] before:!hidden">{{ currentReveal.player.name }}, tap your card</span></p>
         </div>
-
-        <StickyActionBar v-if="currentReveal && wordRevealed">
+        <FlyingCard ref="flyerRef" />
+        <StickyActionBar v-if="currentReveal && wordRevealed && cardShown">
           <button
             @click="handleConfirmReveal($event)"
-            class="w-full bg-volt text-ink shadow-hard hover:brightness-110 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg transition-[filter] flex items-center justify-center gap-2"
+            class="btn btn-primary is-volt"
           >
-            <Icon icon="mdi:check-circle" class="w-5 h-5 sm:w-6 sm:h-6" />
-            I've Seen My Word
+            <Icon icon="mdi:check-circle" class="w-5 h-5" />
+            I've seen my word
           </button>
         </StickyActionBar>
       </div>
 
       <!-- Game Phase: Playing -->
       <div v-if="gamePhase === 'playing'" class="space-y-4 sm:space-y-5 md:space-y-6">
-        <div class="card-poster p-4 sm:p-5 md:p-6 text-center">
-          <p class="font-display uppercase tracking-wide font-bold text-base sm:text-lg md:text-xl mb-2 sm:mb-3">
-            Discussion Phase
+        <div class="card-poster p-5 sm:p-6 text-center">
+          <div class="eyebrow mb-1">Talk it out</div>
+          <p class="font-display font-extrabold text-2xl mb-2 sm:mb-3">
+            Discussion phase
           </p>
           <p class="text-sm sm:text-base text-paper/70">
             Take turns giving one-word hints about your word. The person with the different word must blend in!
@@ -151,19 +183,19 @@
         </div>
 
         <StickyActionBar>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             <button
               @click="handleVotePhase($event)"
-              class="bg-hot text-paper shadow-hard hover:brightness-110 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg transition-[filter] flex items-center justify-center gap-2"
+              class="btn btn-primary"
             >
-              <Icon icon="mdi:vote" class="w-5 h-5 sm:w-6 sm:h-6" />
-              Start Voting
+              <Icon icon="mdi:vote" class="w-5 h-5" />
+              Start voting
             </button>
             <button
               @click="handleRevealMrWhite($event)"
-              class="bg-card hover:bg-white/5 border border-white/10 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg transition-colors flex items-center justify-center gap-2"
+              class="btn btn-secondary !min-h-[54px]"
             >
-              <Icon icon="mdi:eye" class="w-5 h-5 sm:w-6 sm:h-6" />
+              <Icon icon="mdi:eye" class="w-5 h-5" />
               Reveal Mr. White
             </button>
           </div>
@@ -172,19 +204,23 @@
 
       <!-- Voting Phase -->
       <div v-if="gamePhase === 'voting'" class="space-y-4 sm:space-y-5 md:space-y-6">
-        <h3 class="font-display uppercase tracking-wide text-xl sm:text-2xl font-bold text-center">Who is Mr. White?</h3>
+        <div class="text-center">
+          <div class="eyebrow mb-2">Cast your vote</div>
+          <h3 class="font-display text-3xl sm:text-4xl font-extrabold leading-tight">Who is <span class="text-gradient">Mr. White</span>?</h3>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           <button
             v-for="player in players"
             :key="player.id"
             @click="handleSelectMrWhite(player, $event)"
             :disabled="selectedPlayerId !== null"
-            class="rounded-lg p-4 sm:p-5 transition-colors text-center border disabled:cursor-not-allowed"
+            class="vote-chip rounded-2xl p-4 sm:p-5 text-center border flex flex-col items-center gap-2 min-w-0 disabled:cursor-not-allowed"
             :class="selectedPlayerId === player.id
-              ? 'bg-hot/15 border-hot'
-              : 'bg-card border-white/10 hover:border-hot/50 disabled:opacity-50'"
+              ? 'is-selected bg-hot/10 border-hot'
+              : 'bg-white/5 border-white/10 hover:border-hot/50 disabled:opacity-50'"
           >
-            <p class="font-display uppercase tracking-wide font-bold text-sm sm:text-base md:text-lg">{{ player.name }}</p>
+            <span class="avatar is-iris w-10 h-10 text-base">{{ (player.name || '?').charAt(0).toUpperCase() }}</span>
+            <p class="font-display font-extrabold text-sm sm:text-base md:text-lg truncate max-w-full">{{ player.name }}</p>
           </button>
         </div>
       </div>
@@ -193,19 +229,31 @@
       <div v-if="gamePhase === 'result'" class="space-y-4 sm:space-y-5 md:space-y-6 text-center">
         <div ref="resultPanelRef" class="card-face p-6 sm:p-8 md:p-10" :class="{ 'is-volt': resultCorrect }">
           <Icon :icon="resultIcon" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 sm:mb-4" :class="resultCorrect ? 'text-volt' : 'text-hot'" />
-          <p class="font-display uppercase tracking-wide text-xl sm:text-2xl md:text-3xl font-bold mb-2 sm:mb-3">{{ resultMessage }}</p>
-          <p class="text-base sm:text-lg md:text-xl text-paper/60">Mr. White was: <span class="font-display font-bold text-hot">{{ mrWhitePlayer?.name }}</span></p>
-          <p class="text-sm sm:text-base md:text-lg text-paper/70 mt-3 sm:mt-4">The secret word was: <span class="font-bold text-paper">{{ secretWord }}</span></p>
-          <p class="text-sm sm:text-base md:text-lg text-paper/70 mt-2">Mr. White's word was: <span class="font-bold text-paper">{{ getPlayerWord(mrWhitePlayer?.id) }}</span></p>
+          <p class="font-display text-3xl sm:text-4xl font-extrabold leading-tight mb-5">{{ resultMessage }}</p>
+          <div class="eyebrow !text-[10px] before:!hidden mb-3">Mr. White was</div>
+          <div class="flex items-center justify-center gap-3 mb-5">
+            <span class="avatar w-12 h-12 text-xl">{{ (mrWhitePlayer?.name || '?').charAt(0).toUpperCase() }}</span>
+            <p class="font-display text-3xl sm:text-4xl font-extrabold text-gradient truncate">{{ mrWhitePlayer?.name }}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-left">
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3 min-w-0">
+              <div class="eyebrow !text-[9px] before:!hidden mb-1">Secret word</div>
+              <p class="font-display font-extrabold text-lg sm:text-xl text-paper break-words">{{ secretWord }}</p>
+            </div>
+            <div class="rounded-2xl bg-hot/10 border border-hot/30 p-3 min-w-0">
+              <div class="eyebrow !text-[9px] before:!hidden mb-1">Mr. White's word</div>
+              <p class="font-display font-extrabold text-lg sm:text-xl text-paper break-words">{{ getPlayerWord(mrWhitePlayer?.id) }}</p>
+            </div>
+          </div>
         </div>
 
         <StickyActionBar>
           <button
             @click="handlePlayAgain($event)"
-            class="w-full bg-volt text-ink shadow-hard hover:brightness-110 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg transition-[filter] flex items-center justify-center gap-2"
+            class="btn btn-primary is-volt"
           >
-            <Icon icon="mdi:refresh" class="w-5 h-5 sm:w-6 sm:h-6" />
-            Play Again
+            <Icon icon="mdi:refresh" class="w-5 h-5" />
+            Play again
           </button>
         </StickyActionBar>
       </div>
@@ -414,25 +462,66 @@ function handleStartGame(evt) {
   startGame();
 }
 
-function handleRevealNext(evt) {
-  punchScale(evt?.currentTarget);
-  flipTransition(flipInnerRef.value, () => {
+// --- Card table: deal → flip in place → return to the bottom of the deck.
+// `cardBusy` serialises every card movement so taps mid-flight are ignored.
+const roleDeckRef = ref(null);
+const roleSlotRef = ref(null);
+const flyerRef = ref(null);
+const cardBusy = ref(false);
+const cardShown = ref(false);
+const nextRevealName = computed(() => players.value[revealIndex.value]?.name || 'the next player');
+
+async function handleRevealNext(evt) {
+  if (cardBusy.value || currentReveal.value || revealIndex.value >= players.value.length) return;
+  if (evt?.currentTarget?.tagName === 'BUTTON' && !evt.currentTarget.classList.contains('deck')) punchScale(evt.currentTarget);
+  cardBusy.value = true;
+  try {
+    // Deal face-down: the card lands showing only the player's name.
     revealNext();
-  });
+    cardShown.value = false;
+    await nextTick();
+    await flyerRef.value?.reveal({
+      deck: roleDeckRef.value,
+      faceEl: roleSlotRef.value,
+      onLand: () => { cardShown.value = true; },
+    });
+  } finally {
+    cardShown.value = true;
+    cardBusy.value = false;
+  }
 }
 
-function handleRevealWord(evt) {
+async function handleRevealWord(evt) {
+  if (cardBusy.value || wordRevealed.value) return;
   punchScale(evt?.currentTarget);
-  flipTransition(flipInnerRef.value, () => {
-    wordRevealed.value = true;
-  });
+  cardBusy.value = true;
+  try {
+    // Turn the dealt card over where it lies.
+    await flipTransition(flipInnerRef.value, () => {
+      wordRevealed.value = true;
+    });
+  } finally {
+    cardBusy.value = false;
+  }
 }
 
-function handleConfirmReveal(evt) {
+async function handleConfirmReveal(evt) {
+  if (cardBusy.value || !currentReveal.value) return;
   punchScale(evt?.currentTarget);
-  flipTransition(flipInnerRef.value, () => {
+  cardBusy.value = true;
+  try {
+    // Flip it face-down as it's picked up (nobody else sees it), then
+    // tuck it under the deck before the phone is passed on.
+    await flyerRef.value?.returnTo({
+      deck: roleDeckRef.value,
+      faceEl: roleSlotRef.value,
+      onLift: () => { cardShown.value = false; },
+    });
+  } finally {
     confirmReveal();
-  });
+    cardShown.value = false;
+    cardBusy.value = false;
+  }
 }
 
 function handleVotePhase(evt) {
@@ -492,5 +581,16 @@ onMounted(() => {
   transform-style: preserve-3d;
   will-change: transform;
   backface-visibility: hidden;
+}
+/* Vote chips: hover lift uses the `translate` property (not transform) so it
+   never fights GSAP's punchScale, which animates transform. */
+.vote-chip {
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease, translate 0.25s var(--ease-spring), opacity 0.2s ease;
+}
+.vote-chip:not(:disabled):hover {
+  translate: 0 -2px;
+}
+.vote-chip.is-selected {
+  box-shadow: var(--glow-hot);
 }
 </style>

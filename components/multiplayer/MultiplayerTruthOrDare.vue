@@ -11,18 +11,23 @@
     </div>
 
     <!-- Game Title -->
-    <div ref="titleBlockRef" class="text-center mb-4 sm:mb-6 md:mb-8">
-      <h1 class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold uppercase mb-2 sm:mb-3 md:mb-4 text-paper">
-        Truth <span class="text-hot">or</span> Dare
+    <div ref="titleBlockRef" class="text-center mb-5 sm:mb-7 md:mb-8">
+      <div class="eyebrow justify-center mb-2 sm:mb-3">Multiplayer</div>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-none mb-3 text-paper">
+        Truth <span class="text-gradient">or</span> Dare
       </h1>
-      <p class="text-paper/60 text-xs sm:text-sm font-medium">{{ roomState.answerVisibility === 'anonymous' ? 'Anonymous Mode' : 'Public Mode' }}</p>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-semibold text-paper/65">
+        <Icon :icon="roomState.answerVisibility === 'anonymous' ? 'mdi:incognito' : 'mdi:eye-outline'" class="w-3.5 h-3.5 text-iris" />
+        {{ roomState.answerVisibility === 'anonymous' ? 'Anonymous mode' : 'Public mode' }}
+      </span>
     </div>
 
     <!-- Turn Indicator - always show whose turn when playing -->
     <div v-if="roomState.gamePhase === 'playing'" class="mb-4 sm:mb-6">
       <TurnIndicator v-if="currentPlayer" :current-player="currentPlayer" />
-      <div v-else class="card-poster p-4 sm:p-5 text-center">
-        <p class="text-paper/60 text-sm sm:text-base">Waiting to see whose turn...</p>
+      <div v-else class="card-poster p-4 sm:p-5 text-center flex items-center justify-center gap-2.5">
+        <Icon icon="svg-spinners:3-dots-fade" class="w-5 h-5 text-hot" />
+        <p class="text-paper/60 text-sm sm:text-base">Waiting to see whose turn…</p>
       </div>
     </div>
 
@@ -51,184 +56,209 @@
     </div>
 
     <!-- Loading State -->
-    <div v-if="questionsLoading" class="mb-4 sm:mb-6 card-poster p-4 text-center">
+    <div v-if="questionsLoading" class="mb-4 sm:mb-6 glass rounded-2xl p-4 text-center">
       <div class="flex items-center justify-center gap-3">
-        <Icon icon="svg-spinners:3-dots-fade" class="w-6 h-6 text-hot" />
-        <span class="font-medium">Loading questions from database...</span>
+        <Icon icon="svg-spinners:180-ring" class="w-5 h-5 text-hot" />
+        <span class="font-medium text-paper/75 text-sm sm:text-base">Shuffling the deck…</span>
       </div>
     </div>
 
-    <!-- Flip Stage: face-down draw choices (host) <-> revealed question card (everyone) -->
-    <div ref="flipStageRef" class="flip-stage mb-4 sm:mb-6">
-      <div ref="flipInnerRef" class="flip-inner">
-        <!-- Host: face-down cards to draw with -->
-        <div
-          v-if="isHost && (!roomState.currentPrompt || !roomState.currentPrompt.text)"
-          class="grid grid-cols-2 gap-4 max-w-sm mx-auto"
-        >
-          <button
-            ref="truthButtonRef"
-            @click="handleDraw('TRUTH', $event)"
-            :disabled="isDrawing || questionsLoading"
-            class="playing-card is-hot shadow-hard hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <div class="playing-card-pattern"></div>
-            <div class="card-index card-index-tl"><Icon icon="mdi:chat-question" class="w-3.5 h-3.5" />T</div>
-            <div class="card-index card-index-br"><Icon icon="mdi:chat-question" class="w-3.5 h-3.5" />T</div>
-            <div v-if="isDrawing && selectedCardType === 'TRUTH'" class="absolute inset-0 flex items-center justify-center bg-black/20">
-              <Icon icon="svg-spinners:3-dots-fade" class="w-8 h-8" />
-            </div>
-            <div v-else class="playing-card-medallion">
-              <span><Icon icon="mdi:chat-question" class="w-7 h-7" /></span>
-            </div>
-            <span class="absolute bottom-4 inset-x-0 text-center font-display font-bold uppercase tracking-wide text-sm">Truth</span>
-          </button>
-          <button
-            ref="dareButtonRef"
-            @click="handleDraw('DARE', $event)"
-            :disabled="isDrawing || questionsLoading"
-            class="playing-card is-volt shadow-hard hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <div class="playing-card-pattern"></div>
-            <div class="card-index card-index-tl"><Icon icon="mdi:fire" class="w-3.5 h-3.5" />D</div>
-            <div class="card-index card-index-br"><Icon icon="mdi:fire" class="w-3.5 h-3.5" />D</div>
-            <div v-if="isDrawing && selectedCardType === 'DARE'" class="absolute inset-0 flex items-center justify-center bg-black/20">
-              <Icon icon="svg-spinners:3-dots-fade" class="w-8 h-8" />
-            </div>
-            <div v-else class="playing-card-medallion">
-              <span><Icon icon="mdi:fire" class="w-7 h-7" /></span>
-            </div>
-            <span class="absolute bottom-4 inset-x-0 text-center font-display font-bold uppercase tracking-wide text-sm">Dare</span>
-          </button>
+    <!-- The table: a Truth deck and a Dare deck on every device. The host
+         draws; when the round arrives from the server every client flies the
+         top card of the matching deck face-up into the play slot, and sends it
+         back under its deck when the round ends. -->
+    <div ref="flipStageRef" class="mb-4 sm:mb-6">
+      <div class="grid grid-cols-2 gap-5 sm:gap-8 max-w-[290px] sm:max-w-sm mx-auto">
+        <div class="text-center">
+          <CardDeck
+            ref="truthDeckRef"
+            tone="hot"
+            label="Truth"
+            index="T"
+            icon="mdi:chat-question"
+            :disabled="deckLocked"
+            :dim="!!tableCard && cardFlipped"
+            @draw="handleDraw('TRUTH', $event)"
+          />
         </div>
+        <div class="text-center">
+          <CardDeck
+            ref="dareDeckRef"
+            tone="volt"
+            label="Dare"
+            index="D"
+            icon="mdi:fire"
+            :disabled="deckLocked"
+            :dim="!!tableCard && cardFlipped"
+            @draw="handleDraw('DARE', $event)"
+          />
+        </div>
+      </div>
+      <p v-if="isHost && !tableCard" class="mt-4 text-center text-sm text-paper/45">
+        <template v-if="isDrawing">Dealing…</template>
+        <template v-else>Tap a deck to draw a card</template>
+      </p>
 
-        <!-- Revealed card face: shown to every player once the host has drawn -->
-        <div v-if="roomState.currentPrompt && roomState.currentPrompt.text && cardFlipped" class="max-w-md mx-auto">
-          <div
-            class="card-face p-6 sm:p-8 md:p-10 min-h-[240px] flex items-center justify-center"
-            :class="{ 'is-volt': roomState.currentPrompt.type === 'DARE' }"
-          >
-            <div class="card-index card-index-tl" :class="roomState.currentPrompt.type === 'DARE' ? 'text-volt' : 'text-hot'">
-              <Icon :icon="roomState.currentPrompt.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-3.5 h-3.5" />
-              {{ roomState.currentPrompt.type === 'TRUTH' ? 'T' : 'D' }}
-            </div>
-            <div class="card-index card-index-br" :class="roomState.currentPrompt.type === 'DARE' ? 'text-volt' : 'text-hot'">
-              <Icon :icon="roomState.currentPrompt.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-3.5 h-3.5" />
-              {{ roomState.currentPrompt.type === 'TRUTH' ? 'T' : 'D' }}
-            </div>
+      <!-- Play slot: the real card. Hidden while a FlyingCard is landing on
+           it or carrying it away, so the hand-off is seamless. -->
+      <div
+        v-if="tableCard"
+        ref="playSlotRef"
+        class="max-w-md mx-auto mt-6 sm:mt-7"
+        :style="{ visibility: cardFlipped ? 'visible' : 'hidden' }"
+      >
+        <div
+          class="card-face p-6 sm:p-8 md:p-10 min-h-[240px] flex items-center justify-center"
+          :class="{ 'is-volt': tableCard.type === 'DARE' }"
+        >
+          <div class="card-index card-index-tl" :class="tableCard.type === 'DARE' ? 'text-volt' : 'text-hot'">
+            <Icon :icon="tableCard.type === 'DARE' ? 'mdi:fire' : 'mdi:chat-question'" class="w-3.5 h-3.5" />
+            {{ tableCard.type === 'DARE' ? 'D' : 'T' }}
+          </div>
+          <div class="card-index card-index-br" :class="tableCard.type === 'DARE' ? 'text-volt' : 'text-hot'">
+            <Icon :icon="tableCard.type === 'DARE' ? 'mdi:fire' : 'mdi:chat-question'" class="w-3.5 h-3.5" />
+            {{ tableCard.type === 'DARE' ? 'D' : 'T' }}
+          </div>
 
-            <div class="text-center w-full">
-              <!-- Type Badge -->
-              <div class="mb-4 sm:mb-6 flex justify-center">
-                <div
-                  ref="typeBadgeRef"
-                  class="badge-stamp px-5 sm:px-6 py-2.5 sm:py-3 text-base sm:text-lg"
-                  :class="roomState.currentPrompt.type === 'TRUTH' ? 'bg-hot text-paper' : 'bg-volt text-ink'"
-                >
-                  <Icon :icon="roomState.currentPrompt.type === 'TRUTH' ? 'mdi:chat-question' : 'mdi:fire'" class="w-5 h-5 sm:w-6 sm:h-6" />
-                  {{ roomState.currentPrompt.type === 'TRUTH' ? 'TRUTH' : 'DARE' }}
-                </div>
+          <div class="text-center w-full">
+            <!-- Type Badge -->
+            <div class="mb-4 sm:mb-6 flex justify-center">
+              <div
+                ref="typeBadgeRef"
+                class="badge-stamp px-5 sm:px-6 py-2.5 sm:py-3 text-base sm:text-lg"
+                :class="tableCard.type === 'DARE' ? 'bg-volt text-ink' : 'bg-hot text-paper'"
+              >
+                <Icon :icon="tableCard.type === 'DARE' ? 'mdi:fire' : 'mdi:chat-question'" class="w-5 h-5 sm:w-6 sm:h-6" />
+                {{ tableCard.type === 'DARE' ? 'DARE' : 'TRUTH' }}
               </div>
+            </div>
 
-              <!-- Question Text -->
-              <p ref="questionTextRef" class="font-display text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold mb-4 sm:mb-6 leading-relaxed px-2 text-paper">
-                {{ roomState.currentPrompt.text }}
-              </p>
+            <!-- Question Text (only the host + the player on turn receive it) -->
+            <p
+              v-if="tableCard.text"
+              ref="questionTextRef"
+              class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-5 sm:mb-6 leading-snug px-1 sm:px-2 text-paper break-words"
+            >
+              {{ tableCard.text }}
+            </p>
+            <p
+              v-else
+              class="flex items-center justify-center gap-2 font-display text-lg sm:text-xl font-bold mb-5 sm:mb-6 leading-snug px-1 sm:px-2 text-paper/60 break-words"
+            >
+              <template v-if="canReadTableCard">
+                <Icon icon="svg-spinners:3-dots-fade" class="w-5 h-5 shrink-0" />
+                Revealing…
+              </template>
+              <template v-else>
+                <Icon icon="mdi:eye-off-outline" class="w-5 h-5 shrink-0" />
+                Only {{ tableCard.player?.nickname || 'the player' }} can read this one
+              </template>
+            </p>
 
-              <!-- Target Player (for Dares) -->
-              <div v-if="roomState.currentPrompt.target" class="bg-white/5 border border-white/10 rounded-md p-3 sm:p-4 max-w-sm mx-auto">
-                <p class="text-sm sm:text-base font-medium flex items-center justify-center gap-2 text-paper">
-                  <Icon icon="mdi:account-arrow-right" class="w-4 h-4 sm:w-5 sm:h-5 text-hot" />
-                  To: {{ roomState.currentPrompt.target.nickname }}
-                </p>
-              </div>
+            <!-- Target Player (for Dares) -->
+            <div v-if="tableCard.target" class="inline-flex items-center gap-2.5 max-w-full rounded-2xl bg-white/5 border border-white/10 pl-2 pr-4 py-2">
+              <span class="avatar is-volt w-8 h-8 text-xs">{{ tableCard.target.nickname?.charAt(0)?.toUpperCase() }}</span>
+              <span class="text-sm sm:text-base font-semibold text-paper truncate">
+                <span class="text-paper/50 font-medium">To</span> {{ tableCard.target.nickname }}
+              </span>
+              <Icon icon="mdi:account-arrow-right" class="w-4 h-4 text-volt shrink-0" />
             </div>
           </div>
         </div>
       </div>
     </div>
+    <FlyingCard ref="flyerRef" />
 
     <!-- Hesitation Timer -->
-    <div v-if="roomState.currentPrompt && roomState.currentPrompt.text && cardFlipped" ref="timerBlockRef" class="card-poster p-3 sm:p-4 mb-4 sm:mb-6">
-      <div class="flex justify-between items-center mb-2">
-        <div class="flex items-center gap-2">
-          <Icon icon="mdi:timer-sand" class="w-4 h-4 sm:w-5 sm:h-5 text-hot" />
-          <span class="font-display uppercase tracking-wide text-xs sm:text-sm">Hesitation Timer</span>
+    <div v-if="tableCard && cardFlipped" ref="timerBlockRef" class="card-poster p-4 sm:p-5 mb-4 sm:mb-6">
+      <div class="flex justify-between items-center mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="grid place-items-center w-8 h-8 rounded-full bg-white/5 border border-white/10">
+            <Icon icon="mdi:timer-sand" class="w-4 h-4 text-volt" />
+          </span>
+          <span class="eyebrow !text-[10px]">Hesitation timer</span>
         </div>
         <span
           ref="timerNumberRef"
-          class="font-bold font-display text-lg sm:text-xl tabular-nums"
-          :class="hesitationTime <= 10 ? 'text-hot' : 'text-volt'"
+          class="font-extrabold font-display text-2xl sm:text-3xl tabular-nums"
+          :class="hesitationTime <= 10 ? 'text-wine' : 'text-volt'"
         >
           {{ Math.floor(hesitationTime / 60) }}:{{ String(Math.floor(hesitationTime % 60)).padStart(2, '0') }}
         </span>
       </div>
-      <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+      <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
         <div
-          class="h-full bg-hot transition-all duration-1000 ease-linear"
+          class="h-full rounded-full transition-all duration-1000 ease-linear"
+          :class="hesitationTime <= 10 ? 'bg-hot' : 'bg-volt'"
           :style="{ width: hesitationPercent + '%' }"
         ></div>
       </div>
     </div>
 
     <!-- Action Buttons (Host only - host marks completed/failed) -->
-    <StickyActionBar v-if="roomState.currentPrompt && roomState.currentPrompt.text && cardFlipped && isHost">
+    <StickyActionBar v-if="tableCard && cardFlipped && isHost">
       <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full">
         <button
           @click="handleComplete"
-          class="bg-volt text-ink shadow-hard hover:brightness-110 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-sm sm:text-base transition-[filter] flex items-center justify-center gap-2"
+          class="btn btn-primary is-volt"
         >
           <Icon icon="mdi:check-bold" class="w-5 h-5 sm:w-6 sm:h-6" />
           Completed
         </button>
         <button
           @click="handleFail"
-          class="bg-hot text-paper shadow-hard hover:brightness-110 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-sm sm:text-base transition-[filter] flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
           <Icon icon="mdi:close-thick" class="w-5 h-5 sm:w-6 sm:h-6" />
           Failed
         </button>
       </div>
     </StickyActionBar>
-    <p v-else-if="roomState.currentPrompt && roomState.currentPrompt.text && cardFlipped && !isHost" class="text-center text-paper/60 text-sm mb-4">
-      Waiting for host to mark as Completed or Failed
+    <p v-else-if="tableCard && cardFlipped && !isHost" class="flex items-center justify-center gap-2 text-center text-paper/55 text-sm mb-4">
+      <span class="live-dot !bg-volt" />
+      Waiting for the host to call it — completed or failed
     </p>
 
     <!-- Waiting for Host -->
     <WaitingForHost
-      v-if="roomState.gamePhase === 'playing' && (!roomState.currentPrompt || !roomState.currentPrompt.text) && !isHost"
+      v-if="roomState.gamePhase === 'playing' && !roomState.currentPrompt && !isHost"
       :host-name="hostName"
       :multiplayer="props.multiplayer"
     />
     <div v-else-if="roomState.gamePhase === 'playing' && (!roomState.currentPrompt || !roomState.currentPrompt.text) && isHost" class="card-poster p-6 sm:p-8 mb-4 sm:mb-6 text-center">
-      <Icon icon="mdi:cards" class="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-hot" />
-      <p class="text-base sm:text-lg font-display font-bold uppercase tracking-wide">{{ roomState.currentPrompt?.player?.nickname ? `Waiting for ${roomState.currentPrompt.player.nickname} to receive their question...` : 'Draw a card to start!' }}</p>
+      <span class="grid place-items-center w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 rounded-full bg-hot shadow-hard">
+        <Icon icon="mdi:cards" class="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+      </span>
+      <p class="text-lg sm:text-xl font-display font-extrabold">{{ roomState.currentPrompt?.player?.nickname ? `Waiting for ${roomState.currentPrompt.player.nickname} to receive their question…` : 'Draw a card to start' }}</p>
+      <p v-if="!roomState.currentPrompt?.player?.nickname" class="text-sm text-paper/55 mt-1.5">Pick truth or dare above — everyone sees it flip.</p>
     </div>
 
     <!-- Host Controls -->
-    <div v-if="isHost" class="card-poster p-4 sm:p-5 md:p-6 space-y-3 sm:space-y-4">
-      <h3 class="font-display uppercase tracking-wide text-sm sm:text-base mb-1 flex items-center gap-2 text-paper/70">
-        <Icon icon="mdi:crown" class="w-4 h-4 sm:w-5 sm:h-5 text-volt" />
-        Host Controls
+    <div v-if="isHost" class="card-poster p-4 sm:p-5 md:p-6 space-y-3">
+      <h3 class="eyebrow mb-1">
+        <Icon icon="mdi:crown" class="w-4 h-4 text-volt" />
+        Host controls
       </h3>
 
-      <button
-        @click="handleRandomDraw"
-        :disabled="isDrawing"
-        class="w-full bg-card border border-white/10 hover:border-hot/50 text-paper px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide text-sm sm:text-base transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-      >
-        <Icon icon="mdi:dice-multiple" class="w-4 h-4 sm:w-5 sm:h-5" />
-        {{ isDrawing ? 'Drawing...' : 'Random Card' }}
-      </button>
+      <div class="grid gap-3" :class="roomState.currentPrompt ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'">
+        <button
+          @click="handleRandomDraw"
+          :disabled="isDrawing"
+          class="btn btn-secondary"
+        >
+          <Icon :icon="isDrawing ? 'svg-spinners:180-ring' : 'mdi:dice-multiple'" class="w-5 h-5 text-hot" />
+          {{ isDrawing ? 'Drawing…' : 'Random card' }}
+        </button>
 
-      <button
-        v-if="roomState.currentPrompt"
-        @click="handleSkip"
-        class="w-full bg-card border border-white/10 hover:border-volt/50 text-paper px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide text-sm sm:text-base transition-colors flex items-center justify-center gap-2"
-      >
-        <Icon icon="mdi:skip-next" class="w-4 h-4 sm:w-5 sm:h-5" />
-        Skip Question
-      </button>
+        <button
+          v-if="roomState.currentPrompt"
+          @click="handleSkip"
+          class="btn btn-secondary"
+        >
+          <Icon icon="mdi:skip-next" class="w-5 h-5 text-volt" />
+          Skip question
+        </button>
+      </div>
     </div>
 
     <!-- Player List -->
@@ -237,7 +267,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick, type DeepReadonly } from 'vue'
+import { ref, shallowRef, computed, onMounted, onBeforeUnmount, watch, nextTick, type DeepReadonly } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useRouter } from 'vue-router'
 import gsap from 'gsap'
@@ -246,9 +276,11 @@ import TurnIndicator from './TurnIndicator.vue'
 import WaitingForHost from './WaitingForHost.vue'
 import MultiplayerGameHeader from './MultiplayerGameHeader.vue'
 import MultiplayerPlayerList from './MultiplayerPlayerList.vue'
+import CardDeck from '../CardDeck.vue'
+import FlyingCard from '../FlyingCard.vue'
 import { useMultiplayer, type RoomState } from '~/composables/useMultiplayer'
 import { useMultiplayerQuestions, excludedIndicesForScope, makeScopedPromptKey } from '~/composables/useMultiplayerQuestions'
-import { staggerReveal, flipTransition, punchScale, tickPulse, shake, celebrateBurst } from '~/composables/useGameAnimations'
+import { staggerReveal, punchScale, tickPulse, shake, celebrateBurst } from '~/composables/useGameAnimations'
 
 interface Props {
   roomState: DeepReadonly<RoomState>
@@ -278,21 +310,60 @@ const handleBackToLobby = () => {
   navigateTo('/lobby')
 }
 
+// Identity of a round on the table. Turn-based rounds carry a server
+// promptId; anything else falls back to its content.
+function cardIdOf(p: any): string | null {
+  if (!p) return null
+  if (p.promptId) return String(p.promptId)
+  return `${p.type ?? ''}|${p.promptKey ?? ''}|${p.text ?? ''}`
+}
+
 const isSpicyMode = ref(false)
 const isDrawing = ref(false)
-const cardFlipped = ref(false)
+// The card on the table: which round it is, and the last data we saw for it
+// (kept so the face stays intact while it flies back after the round clears).
+// A prompt already in play when we mount (reconnect) is shown statically.
+const tableCardId = ref<string | null>(cardIdOf(props.roomState.currentPrompt))
+const tableSnapshot = shallowRef<any>(props.roomState.currentPrompt ?? null)
+// Is the real card visible in the play slot (false while a flyer covers it).
+const cardFlipped = ref(!!props.roomState.currentPrompt)
+const tableBusy = ref(false)
 const selectedCardType = ref<'TRUTH' | 'DARE' | ''>('')
 const hesitationTime = ref(60) // 1 minute in seconds
 const hesitationTimer = ref<number | null>(null)
 const hesitationPercent = ref(100)
 
+// Live prompt when it's the card on the table (so late-arriving text shows),
+// else the snapshot of the card still on its way back to the deck.
+const tableCard = computed<any>(() => {
+  if (!tableCardId.value) return null
+  const live = props.roomState.currentPrompt
+  if (live && cardIdOf(live) === tableCardId.value) return live
+  return tableSnapshot.value
+})
+
+// Only the host and the player on turn ever receive the question text.
+const canReadTableCard = computed(() => {
+  if (isHost.value) return true
+  const mine = props.multiplayer.myPlayer.value?.socketId
+  return !!mine && mine === tableCard.value?.player?.socketId
+})
+
+// Only the host draws, one card at a time.
+const deckLocked = computed(() =>
+  !isHost.value || questionsLoading.value || isDrawing.value || tableBusy.value || !!tableCardId.value
+)
+
 // Animation refs
 const headerRowRef = ref<HTMLElement | null>(null)
 const titleBlockRef = ref<HTMLElement | null>(null)
 const flipStageRef = ref<HTMLElement | null>(null)
-const flipInnerRef = ref<HTMLElement | null>(null)
-const truthButtonRef = ref<HTMLElement | null>(null)
-const dareButtonRef = ref<HTMLElement | null>(null)
+// Card table
+const truthDeckRef = ref<any>(null)
+const dareDeckRef = ref<any>(null)
+const playSlotRef = ref<HTMLElement | null>(null)
+const flyerRef = ref<any>(null)
+const deckFor = (type: any) => (type === 'DARE' ? dareDeckRef.value : truthDeckRef.value)
 const timerBlockRef = ref<HTMLElement | null>(null)
 const timerNumberRef = ref<HTMLElement | null>(null)
 const typeBadgeRef = ref<HTMLElement | null>(null)
@@ -472,13 +543,16 @@ const drawCard = async (type: 'TRUTH' | 'DARE') => {
     } : null,
   })
 
-  // The actual flip is driven by the currentPrompt watcher below once the
-  // server echoes the round back — that way every client (host included)
-  // flips in sync instead of the host flipping optimistically on its own.
-  setTimeout(() => {
+  // The deal is driven by the currentPrompt watcher below once the server
+  // echoes the round back — every client (host included) animates from that
+  // one event, so the host never animates twice. Stay "drawing" until then
+  // (or give up after a few seconds if the echo never comes).
+  clearTimeout(drawPendingTimer)
+  drawPendingTimer = setTimeout(() => {
     isDrawing.value = false
-  }, 500)
+  }, 4000)
 }
+let drawPendingTimer: ReturnType<typeof setTimeout> | undefined
 
 const handleDraw = (type: 'TRUTH' | 'DARE', evt: MouseEvent) => {
   punchScale(evt.currentTarget as HTMLElement)
@@ -503,7 +577,6 @@ const completeChallenge = () => {
   if (current?.socketId) lastTurnPlayerId.value = current.socketId
   resetHesitationTimer()
   props.multiplayer.nextRound(null)
-  cardFlipped.value = false
 }
 
 // Fail challenge - move to next player
@@ -513,7 +586,6 @@ const failChallenge = () => {
   if (current?.socketId) lastTurnPlayerId.value = current.socketId
   resetHesitationTimer()
   props.multiplayer.nextRound(null)
-  cardFlipped.value = false
 }
 
 const handleComplete = (evt: MouseEvent) => {
@@ -532,7 +604,6 @@ const handleSkipQuestion = () => {
   const current = props.roomState.currentPrompt.player
   if (current?.socketId) lastTurnPlayerId.value = current.socketId
   props.multiplayer.skipQuestion(null)
-  cardFlipped.value = false
 }
 
 const handleSkip = (evt: MouseEvent) => {
@@ -577,38 +648,132 @@ const setSpicyMode = (value: boolean, evt: MouseEvent) => {
   isSpicyMode.value = value
 }
 
-// Watch for prompt changes to flip card — physically flips the shared card
-// via flipTransition so every client (host included) sees the same beat,
-// then plays the same badge/text reveal sequence as the single-player game.
-watch(() => props.roomState.currentPrompt, (newPrompt) => {
-  if (newPrompt) {
-    flipTransition(flipInnerRef.value, () => {
-      cardFlipped.value = true
-    }).then(async () => {
-      await nextTick()
-      if (typeBadgeRef.value) {
-        gsap.fromTo(typeBadgeRef.value, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.2)' })
-      }
-      if (questionTextRef.value) {
-        gsap.fromTo(questionTextRef.value, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, delay: 0.12, ease: 'power2.out' })
-      }
-    })
-    startHesitationTimer()
-  } else {
-    flipTransition(flipInnerRef.value, () => {
-      cardFlipped.value = false
-    })
-    resetHesitationTimer()
+// ── The table ───────────────────────────────────────────────────────────
+// roomState.currentPrompt is the single source of truth. syncTable() moves
+// the table toward it one flight at a time: a different round on the table
+// flies back under its deck, then the new round is dealt from its deck.
+// Echoes of the same round (same id) never animate.
+let unmounted = false
+// Round id the running flight is heading to (deal: its id, return: null).
+let flightGoalId: string | null = null
+
+// Badge pop + question settle, like the single-player reveal.
+async function revealBeat() {
+  await nextTick()
+  if (typeBadgeRef.value) {
+    gsap.fromTo(typeBadgeRef.value, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.2)' })
   }
+  if (questionTextRef.value) {
+    gsap.fromTo(questionTextRef.value, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, delay: 0.12, ease: 'power2.out' })
+  }
+}
+
+async function dealCard(prompt: any) {
+  const id = cardIdOf(prompt)
+  tableSnapshot.value = prompt
+  tableCardId.value = id
+  cardFlipped.value = false
+  flightGoalId = id
+  // Render the real card (hidden) so the flyer has somewhere to land.
+  await nextTick()
+  try {
+    await flyerRef.value?.reveal({
+      deck: deckFor(prompt.type),
+      faceEl: playSlotRef.value,
+      onLand: () => { if (tableCardId.value === id) cardFlipped.value = true },
+    })
+  } finally {
+    if (tableCardId.value === id) cardFlipped.value = true
+  }
+  if (unmounted || tableCardId.value !== id || cardIdOf(props.roomState.currentPrompt) !== id) return
+  revealBeat()
+  startHesitationTimer()
+}
+
+async function sendCardBack() {
+  const type = tableCard.value?.type
+  flightGoalId = null
+  try {
+    if (cardFlipped.value) {
+      await flyerRef.value?.returnTo({
+        deck: deckFor(type),
+        faceEl: playSlotRef.value,
+        // Only hide it while it's in the air; removing it would reflow the
+        // page mid-flight. It's cleared once it's tucked away.
+        onLift: () => { cardFlipped.value = false },
+      })
+    }
+  } finally {
+    tableCardId.value = null
+    tableSnapshot.value = null
+    cardFlipped.value = false
+  }
+}
+
+async function syncTable() {
+  if (tableBusy.value) return
+  tableBusy.value = true
+  try {
+    // Re-read roomState after every await; bounded in case it never settles.
+    for (let step = 0; step < 12 && !unmounted; step++) {
+      const wanted = props.roomState.currentPrompt
+      const wantedId = cardIdOf(wanted)
+      if (wantedId === tableCardId.value) {
+        if (wanted) tableSnapshot.value = wanted
+        break
+      }
+      if (tableCardId.value) {
+        resetHesitationTimer()
+        await sendCardBack()
+      } else if (wanted) {
+        await dealCard(wanted)
+      }
+    }
+  } finally {
+    flightGoalId = null
+    tableBusy.value = false
+  }
+  // Still out of step (loop budget spent): snap statically to roomState.
+  const p = props.roomState.currentPrompt
+  if (!unmounted && cardIdOf(p) !== tableCardId.value) {
+    tableCardId.value = cardIdOf(p)
+    tableSnapshot.value = p ?? null
+    cardFlipped.value = !!p
+    if (p) startHesitationTimer()
+    else resetHesitationTimer()
+  }
+}
+
+watch(() => props.roomState.currentPrompt, (prompt, prev) => {
+  const id = cardIdOf(prompt)
+  if (id !== cardIdOf(prev)) {
+    // The host's draw (or someone else's change) has arrived.
+    clearTimeout(drawPendingTimer)
+    isDrawing.value = false
+  }
+  // Same round with fresher fields (e.g. private text): just keep the slot current.
+  if (id && id === tableCardId.value) tableSnapshot.value = prompt
+  if (tableBusy.value) {
+    // A flight is running toward something that's no longer wanted: land it
+    // now; syncTable's loop picks up the new state right after.
+    if (id !== flightGoalId) flyerRef.value?.finish?.()
+    return
+  }
+  if (id !== tableCardId.value) syncTable()
 })
 
 // Cleanup on unmount
 onBeforeUnmount(() => {
+  unmounted = true
+  clearTimeout(drawPendingTimer)
   resetHesitationTimer()
 })
 
 onMounted(() => {
   loadInitialQuestions(loadQuestions)
+  // Reconnect / late join with a round already in play: it's on the table
+  // statically, so just run its timer.
+  if (tableCardId.value) startHesitationTimer()
   nextTick(() => {
     staggerReveal([headerRowRef.value, titleBlockRef.value])
   })
@@ -616,15 +781,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.flip-stage {
-  perspective: 1400px;
-}
-.flip-inner {
-  transform-style: preserve-3d;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s;
