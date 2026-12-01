@@ -11,75 +11,100 @@
     </div>
 
     <!-- Game Title -->
-    <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
-      <h1 class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold uppercase mb-2 sm:mb-4 text-paper">
-        Most Likely <span class="text-hot">To</span>
+    <div ref="titleBlockRef" class="text-center mb-5 sm:mb-7">
+      <div class="eyebrow justify-center mb-2 sm:mb-3">Multiplayer</div>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-none mb-3 text-paper">
+        Most <span class="text-gradient">likely</span> to
       </h1>
-      <p class="text-paper/60 text-xs sm:text-sm font-medium">{{ roomState.answerVisibility === 'anonymous' ? 'Anonymous Mode' : 'Public Mode' }}</p>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-semibold text-paper/65">
+        <Icon :icon="roomState.answerVisibility === 'anonymous' ? 'mdi:incognito' : 'mdi:eye-outline'" class="w-3.5 h-3.5 text-iris" />
+        {{ roomState.answerVisibility === 'anonymous' ? 'Anonymous mode' : 'Public mode' }}
+      </span>
     </div>
 
     <!-- Loading State -->
-    <div v-if="questionsLoading" class="mb-4 sm:mb-6 card-poster p-4 text-center">
+    <div v-if="questionsLoading" class="mb-4 sm:mb-6 glass rounded-2xl p-4 text-center">
       <div class="flex items-center justify-center gap-3">
-        <Icon icon="svg-spinners:3-dots-fade" class="w-6 h-6 text-hot" />
-        <span class="font-medium">Loading questions from database...</span>
+        <Icon icon="svg-spinners:180-ring" class="w-5 h-5 text-hot" />
+        <span class="font-medium text-paper/75 text-sm sm:text-base">Shuffling the questions…</span>
       </div>
     </div>
 
     <!-- Playing Phase: Show Question and Voting -->
     <div v-if="roomState.gamePhase === 'playing' && roomState.currentPrompt" class="space-y-4 sm:space-y-6">
       <!-- Current Question -->
-      <div class="card-face p-6 sm:p-8 md:p-10">
-        <div class="card-index card-index-tl"><Icon icon="mdi:thought-bubble" class="w-3.5 h-3.5" />Q</div>
-        <div class="card-index card-index-br"><Icon icon="mdi:thought-bubble" class="w-3.5 h-3.5" />Q</div>
-        <p class="font-display text-xl sm:text-2xl md:text-3xl font-bold text-center leading-relaxed px-2 text-paper">
+      <div class="card-face p-7 sm:p-10 md:p-12 min-h-[220px] flex flex-col items-center justify-center text-center">
+        <div class="card-index card-index-tl text-hot"><Icon icon="mdi:thought-bubble" class="w-3.5 h-3.5" />Q</div>
+        <div class="card-index card-index-br text-hot"><Icon icon="mdi:thought-bubble" class="w-3.5 h-3.5" />Q</div>
+        <p class="text-sm sm:text-base font-display font-semibold text-paper/50 mb-2">Who's most likely to…</p>
+        <p class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-snug px-1 sm:px-2 text-paper break-words">
           {{ roomState.currentPrompt?.text || roomState.currentPrompt }}
         </p>
       </div>
 
       <!-- Voting Options (if not voted yet) - Players can vote for themselves -->
       <div v-if="!hasVoted" class="card-poster p-4 sm:p-6">
-        <h3 class="font-display uppercase tracking-wide text-sm text-paper/70 mb-4 text-center">Who is most likely to?</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+        <h3 class="eyebrow justify-center w-full mb-4">Cast your vote</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <button
             v-for="player in roomState.players"
             :key="player.socketId"
             @click="handleVote(player.socketId, $event)"
             :disabled="isSubmitting"
-            class="bg-card border border-white/10 hover:border-hot/50 rounded-lg p-3 sm:p-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            class="vote-option !min-h-[8rem] !gap-2"
+            :class="{ 'is-selected': myVote === player.socketId }"
           >
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-hot text-paper flex items-center justify-center font-display font-bold mx-auto mb-2">
+            <span class="avatar w-12 h-12 sm:w-14 sm:h-14 text-lg sm:text-xl" :class="player.isHost ? 'is-volt' : 'is-iris'">
               {{ player.nickname.charAt(0).toUpperCase() }}
-            </div>
-            <div class="text-xs sm:text-sm font-display uppercase tracking-wide flex items-center justify-center gap-1 truncate">
-              {{ player.nickname }}
+            </span>
+            <span class="flex items-center justify-center gap-1 max-w-full font-display font-bold text-sm sm:text-base text-paper">
+              <span class="truncate">{{ player.nickname }}</span>
               <Icon v-if="player.isHost" icon="mdi:crown" class="w-3.5 h-3.5 text-volt flex-shrink-0" />
-            </div>
+            </span>
           </button>
         </div>
       </div>
 
       <!-- Already Voted -->
-      <div v-else class="bg-volt/10 border-2 border-volt/40 rounded-lg p-4 sm:p-6 text-center">
-        <Icon icon="mdi:check-circle" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 text-volt" />
-        <p class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide">You've voted for {{ votedForPlayer?.nickname || 'someone' }}!</p>
-        <p class="text-sm text-paper/60 mt-2">Waiting for others...</p>
+      <div v-else class="card-poster p-6 sm:p-8 text-center">
+        <div class="relative mx-auto mb-5 w-16 h-16">
+          <span class="absolute inset-0 rounded-full bg-aqua/25 animate-ping" />
+          <span class="avatar relative w-16 h-16 text-2xl">
+            {{ (votedForPlayer?.nickname || '?').charAt(0).toUpperCase() }}
+          </span>
+        </div>
+        <p class="text-xl sm:text-2xl font-display font-extrabold break-words">
+          You voted for <span class="text-gradient">{{ votedForPlayer?.nickname || 'someone' }}</span>
+        </p>
+        <p class="flex items-center justify-center gap-2 text-sm text-paper/55 mt-2">
+          <span class="live-dot" />
+          Waiting for others…
+        </p>
       </div>
 
       <!-- Live Vote Count -->
-      <div v-if="votes.length > 0" class="card-poster p-4">
-        <h3 class="font-display uppercase tracking-wide text-sm text-paper/70 mb-3">Live Results</h3>
-        <div class="space-y-2">
+      <div v-if="votes.length > 0" class="card-poster p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 class="eyebrow">Live results</h3>
+          <span class="text-xs font-semibold text-paper/55 tabular-nums">
+            <span class="font-display font-extrabold text-paper">{{ votes.length }} / {{ roomState.players.length }}</span> voted
+          </span>
+        </div>
+        <div class="space-y-3">
           <div
             v-for="player in roomState.players"
             :key="player.socketId"
-            class="flex items-center justify-between"
           >
-            <span class="font-medium">{{ player.nickname }}:</span>
-            <span class="text-hot font-bold">{{ getVoteCount(player.socketId) }} votes</span>
-          </div>
-          <div class="mt-2 text-sm text-paper/50 text-center">
-            {{ votes.length }} / {{ roomState.players.length }} players voted
+            <div class="flex items-center justify-between gap-3 mb-1.5">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="avatar is-iris w-6 h-6 text-[10px]">{{ player.nickname.charAt(0).toUpperCase() }}</span>
+                <span class="text-sm font-semibold truncate">{{ player.nickname }}</span>
+              </span>
+              <span class="text-sm font-display font-extrabold text-hot tabular-nums shrink-0">{{ getVoteCount(player.socketId) }} {{ getVoteCount(player.socketId) === 1 ? 'vote' : 'votes' }}</span>
+            </div>
+            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-hot rounded-full transition-[width] duration-500" :style="{ width: (getVoteCount(player.socketId) / Math.max(votes.length, 1)) * 100 + '%' }" />
+            </div>
           </div>
         </div>
       </div>
@@ -89,24 +114,32 @@
         <button
           @click="handleSkip"
           :disabled="isLoading"
-          class="w-full bg-card border border-white/10 hover:border-volt/50 text-paper px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-secondary"
         >
-          <Icon icon="mdi:skip-next" class="w-5 h-5" />
-          Skip Question
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:skip-next'" class="w-5 h-5 text-volt" />
+          Skip question
         </button>
       </StickyActionBar>
     </div>
 
     <!-- Results Phase - Reveal with Animation -->
     <div v-else-if="roomState.gamePhase === 'results'" class="space-y-4 sm:space-y-6">
-      <div class="card-poster p-6 sm:p-8">
-        <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide mb-4 text-center">Results</h2>
+      <div class="card-poster p-5 sm:p-8">
+        <div class="text-center mb-5 sm:mb-6">
+          <div class="eyebrow justify-center mb-2">The room has spoken</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">Results</h2>
+        </div>
 
         <!-- Winner Highlight -->
-        <div v-if="winner" ref="winnerRef" class="bg-volt/15 border-2 border-volt/50 rounded-lg p-6 mb-4 text-center">
-          <Icon icon="mdi:trophy" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-2 text-volt" />
-          <p class="text-2xl sm:text-3xl font-display font-bold uppercase tracking-wide mb-2">{{ winner.nickname }}</p>
-          <p class="text-lg sm:text-xl text-volt font-display uppercase tracking-wide">Wins with {{ winner.votes }} votes!</p>
+        <div v-if="winner" ref="winnerRef" class="card-face is-volt p-6 sm:p-8 mb-5 text-center">
+          <div class="relative mx-auto mb-4 w-20 h-20">
+            <span class="avatar is-volt w-20 h-20 text-3xl">{{ winner.nickname.charAt(0).toUpperCase() }}</span>
+            <span class="absolute -top-2 -right-2 grid place-items-center w-9 h-9 rounded-full bg-volt text-ink shadow-hard">
+              <Icon icon="mdi:trophy" class="w-5 h-5" />
+            </span>
+          </div>
+          <p class="text-3xl sm:text-4xl font-display font-extrabold tracking-tight mb-1 break-words">{{ winner.nickname }}</p>
+          <p class="text-base sm:text-lg font-display font-bold text-volt">Wins with {{ winner.votes }} {{ winner.votes === 1 ? 'vote' : 'votes' }}</p>
         </div>
 
         <!-- All Results with Vote Distribution -->
@@ -115,35 +148,47 @@
             v-for="(player, index) in sortedPlayers"
             :key="player.socketId"
             :class="[
-              'rounded-lg p-4 transition-all duration-500',
+              'rounded-3xl p-4 transition-colors duration-500',
               player.socketId === winner?.socketId
-                ? 'bg-volt/15 border-2 border-volt/50'
+                ? 'bg-volt/10 border border-volt/50'
                 : 'bg-white/5 border border-white/10'
             ]"
           >
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-hot text-paper flex items-center justify-center font-display font-bold">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-5 text-center text-xs font-display font-extrabold text-paper/40 shrink-0">{{ index + 1 }}</span>
+                <span class="avatar w-9 h-9 sm:w-10 sm:h-10 text-sm" :class="player.socketId === winner?.socketId ? 'is-volt' : 'is-iris'">
                   {{ player.nickname.charAt(0).toUpperCase() }}
-                </div>
-                <span class="font-display font-bold uppercase tracking-wide">{{ player.nickname }}</span>
-                <Icon v-if="player.isHost" icon="mdi:crown" class="w-4 h-4 text-volt" />
+                </span>
+                <span class="font-display font-bold truncate">{{ player.nickname }}</span>
+                <Icon v-if="player.isHost" icon="mdi:crown" class="w-4 h-4 text-volt shrink-0" />
               </div>
-              <span class="text-xl sm:text-2xl font-display font-bold text-hot">{{ player.votes }} votes</span>
+              <span class="text-right shrink-0">
+                <span class="block text-2xl sm:text-3xl font-display font-extrabold leading-none tabular-nums" :class="player.socketId === winner?.socketId ? 'text-volt' : 'text-hot'">{{ Math.round((player.votes / totalVotes) * 100) }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ player.votes }} {{ player.votes === 1 ? 'vote' : 'votes' }}</span>
+              </span>
             </div>
 
             <!-- Vote Bar -->
-            <div class="w-full bg-white/10 rounded-full h-2.5 sm:h-3 mb-2 overflow-hidden">
+            <div class="w-full bg-white/10 rounded-full h-2.5 sm:h-3 overflow-hidden">
               <div
-                class="h-2.5 sm:h-3 rounded-full transition-all duration-1000 ease-out"
+                class="h-full rounded-full transition-[width] duration-1000 ease-out"
                 :class="player.socketId === winner?.socketId ? 'bg-volt' : 'bg-hot'"
                 :style="{ width: (player.votes / totalVotes) * 100 + '%' }"
               ></div>
             </div>
 
             <!-- Who voted (if public) -->
-            <div v-if="roomState.answerVisibility === 'public' && player.voters.length > 0" class="mt-2 text-sm text-paper/60">
-              Voted by: {{ player.voters.map((v: any) => v.nickname || 'Player').join(', ') }}
+            <div v-if="roomState.answerVisibility === 'public' && player.voters.length > 0" class="mt-3 flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-paper/45">Voted by</span>
+              <span
+                v-for="(v, vi) in player.voters"
+                :key="v.socketId || vi"
+                class="name-chip"
+              >
+                <span class="avatar is-iris w-6 h-6 text-[10px]">{{ (v.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ v.nickname || 'Player' }}</span>
+              </span>
             </div>
             <!-- Anonymous: only show vote count (already shown above) -->
           </div>
@@ -155,10 +200,10 @@
         <button
           @click="handleNext"
           :disabled="isLoading"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
-          <Icon icon="mdi:arrow-right" class="w-5 h-5" />
-          {{ isLoading ? 'Loading...' : 'Next Question' }}
+          {{ isLoading ? 'Loading…' : 'Next question' }}
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:arrow-right'" class="w-5 h-5" />
         </button>
       </StickyActionBar>
       <WaitingForHost
@@ -171,10 +216,15 @@
 
     <!-- Game Started but No Question Yet -->
     <div v-else-if="roomState.gamePhase === 'playing' && !roomState.currentPrompt" class="space-y-4 sm:space-y-6">
-      <div class="card-poster p-8 text-center">
-        <Icon icon="mdi:thought-bubble" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 text-hot" />
-        <p class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide mb-2">Game Started!</p>
-        <p class="text-paper/60 mb-6">Waiting for host to load the first question...</p>
+      <div class="card-poster p-7 sm:p-10 text-center">
+        <div class="relative mx-auto mb-5 w-16 h-16">
+          <span class="absolute inset-0 rounded-full bg-hot/30 animate-ping" />
+          <span class="relative grid place-items-center w-16 h-16 rounded-full bg-hot shadow-hard">
+            <Icon icon="mdi:account-group" class="w-8 h-8 text-white" />
+          </span>
+        </div>
+        <p class="text-2xl sm:text-3xl font-display font-extrabold mb-1.5">Game started</p>
+        <p class="text-paper/55 text-sm sm:text-base">Waiting for the host to load the first question…</p>
       </div>
 
       <!-- Host: Load First Question -->
@@ -182,10 +232,10 @@
         <button
           @click="handleNext"
           :disabled="isLoading"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
-          <Icon icon="mdi:arrow-right" class="w-5 h-5" />
-          {{ isLoading ? 'Loading...' : 'Load First Question' }}
+          {{ isLoading ? 'Loading…' : 'Load first question' }}
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:arrow-right'" class="w-5 h-5" />
         </button>
       </StickyActionBar>
     </div>
@@ -404,6 +454,67 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* Large tappable vote cards. Buttons get a GSAP punchScale on click, so the
+   hover lift uses the independent `translate` property, never `transform`. */
+.vote-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 9rem;
+  padding: 1.25rem 0.85rem;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.3s ease, translate 0.35s var(--ease-spring);
+}
+.vote-option:not(:disabled):hover {
+  translate: 0 -3px;
+  border-color: rgba(255, 45, 111, 0.55);
+  background: rgba(255, 45, 111, 0.08);
+}
+.vote-option.is-volt:not(:disabled):hover {
+  border-color: rgba(255, 181, 71, 0.6);
+  background: rgba(255, 181, 71, 0.08);
+}
+.vote-option.is-selected {
+  border-color: var(--color-hot);
+  background: rgba(255, 45, 111, 0.1);
+  box-shadow: var(--glow-hot);
+}
+.vote-option:disabled:not(.is-selected) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vote-option-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+}
+.name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgba(247, 243, 255, 0.88);
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s;

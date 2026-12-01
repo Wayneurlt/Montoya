@@ -11,32 +11,37 @@
     </div>
 
     <!-- Game Title -->
-    <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
-      <h1 class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold uppercase mb-2 sm:mb-4 text-paper">
-        Never Have I <span class="text-hot">Ever</span>
+    <div ref="titleBlockRef" class="text-center mb-5 sm:mb-7">
+      <div class="eyebrow justify-center mb-2 sm:mb-3">Multiplayer</div>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-none mb-3 text-paper">
+        Never have I <span class="text-gradient">ever</span>
       </h1>
-      <p class="text-paper/60 text-xs sm:text-sm font-medium">{{ roomState.answerVisibility === 'anonymous' ? 'Anonymous Mode' : 'Public Mode' }}</p>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-semibold text-paper/65">
+        <Icon :icon="roomState.answerVisibility === 'anonymous' ? 'mdi:incognito' : 'mdi:eye-outline'" class="w-3.5 h-3.5 text-iris" />
+        {{ roomState.answerVisibility === 'anonymous' ? 'Anonymous mode' : 'Public mode' }}
+      </span>
     </div>
 
     <!-- Loading State -->
-    <div v-if="questionsLoading" class="mb-4 sm:mb-6 card-poster p-4 text-center">
+    <div v-if="questionsLoading" class="mb-4 sm:mb-6 glass rounded-2xl p-4 text-center">
       <div class="flex items-center justify-center gap-3">
-        <Icon icon="svg-spinners:3-dots-fade" class="w-6 h-6 text-hot" />
-        <span class="font-medium">Loading questions from database...</span>
+        <Icon icon="svg-spinners:180-ring" class="w-5 h-5 text-hot" />
+        <span class="font-medium text-paper/75 text-sm sm:text-base">Shuffling the questions…</span>
       </div>
     </div>
 
     <!-- Playing Phase: Show Question and Voting -->
     <div v-if="roomState.gamePhase === 'playing' && roomState.currentPrompt" class="space-y-4 sm:space-y-6">
       <!-- Current Question -->
-      <div ref="questionCardRef" class="card-face p-6 sm:p-8 md:p-10">
-        <div class="card-index card-index-tl">
+      <div ref="questionCardRef" class="card-face p-7 sm:p-10 md:p-12 min-h-[220px] flex flex-col items-center justify-center text-center">
+        <div class="card-index card-index-tl text-hot">
           <Icon icon="mdi:thought-bubble" class="w-3.5 h-3.5" />Q
         </div>
-        <div class="card-index card-index-br">
+        <div class="card-index card-index-br text-hot">
           <Icon icon="mdi:thought-bubble" class="w-3.5 h-3.5" />Q
         </div>
-        <p class="font-display text-xl sm:text-2xl md:text-3xl font-bold text-center leading-relaxed px-2 text-paper">
+        <p class="text-sm sm:text-base font-display font-semibold text-paper/50 mb-2">Never have I ever…</p>
+        <p class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-snug px-1 sm:px-2 text-paper break-words">
           {{ roomState.currentPrompt?.text || roomState.currentPrompt }}
         </p>
       </div>
@@ -47,31 +52,47 @@
           <button
             @click="handleVote('I Have', $event)"
             :disabled="isSubmitting"
-            class="mode-card is-volt disabled:opacity-50 disabled:cursor-not-allowed"
+            class="vote-option is-volt"
           >
-            <Icon icon="mdi:check-circle" class="w-8 h-8 sm:w-10 sm:h-10" />
-            <span class="mode-card-title text-base sm:text-lg">I Have</span>
-            <span class="mode-card-desc">Yep, done that</span>
+            <span class="vote-option-icon bg-volt text-ink">
+              <Icon icon="mdi:check-bold" class="w-6 h-6" />
+            </span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-paper">I have</span>
+            <span class="text-xs sm:text-sm text-paper/55">Yep, done that</span>
           </button>
           <button
             @click="handleVote('I Have Not', $event)"
             :disabled="isSubmitting"
-            class="mode-card disabled:opacity-50 disabled:cursor-not-allowed"
+            class="vote-option"
           >
-            <Icon icon="mdi:close-circle" class="w-8 h-8 sm:w-10 sm:h-10" />
-            <span class="mode-card-title text-base sm:text-lg">I Have Not</span>
-            <span class="mode-card-desc">Never done that</span>
+            <span class="vote-option-icon bg-hot text-white">
+              <Icon icon="mdi:close-thick" class="w-6 h-6" />
+            </span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-paper">I have not</span>
+            <span class="text-xs sm:text-sm text-paper/55">Never done that</span>
           </button>
         </div>
       </StickyActionBar>
 
       <!-- Already Voted - Waiting for others -->
-      <div v-else class="bg-volt/10 border-2 border-volt/40 rounded-lg p-6 sm:p-8 text-center">
-        <Icon icon="mdi:check-circle" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 text-volt" />
-        <p class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide mb-2">You've voted!</p>
-        <p class="text-sm sm:text-base text-paper/60">
-          Waiting for others... ({{ votes.length }} / {{ roomState.players.length }})
-        </p>
+      <div v-else class="card-poster p-6 sm:p-8 text-center">
+        <div class="relative mx-auto mb-5 w-16 h-16">
+          <span class="absolute inset-0 rounded-full bg-aqua/25 animate-ping" />
+          <span class="relative grid place-items-center w-16 h-16 rounded-full bg-hot shadow-hard">
+            <Icon icon="mdi:check-bold" class="w-8 h-8 text-white" />
+          </span>
+        </div>
+        <p class="text-xl sm:text-2xl font-display font-extrabold mb-1.5">Vote locked in</p>
+        <p v-if="myVote" class="text-sm text-paper/55 mb-4">You said <span class="font-semibold text-gradient">{{ myVote === 'I Have' ? 'I have' : 'I have not' }}</span></p>
+        <div class="max-w-xs mx-auto">
+          <div class="flex items-center justify-between text-xs font-semibold text-paper/55 mb-2">
+            <span>Waiting for others</span>
+            <span class="font-display font-extrabold text-paper tabular-nums">{{ votes.length }} / {{ roomState.players.length }}</span>
+          </div>
+          <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+            <div class="h-full bg-hot rounded-full transition-[width] duration-500" :style="{ width: (roomState.players.length ? Math.min(100, (votes.length / roomState.players.length) * 100) : 0) + '%' }" />
+          </div>
+        </div>
       </div>
 
       <!-- Host: Skip Question Button - sticky once it's the only action left (post-vote) -->
@@ -79,63 +100,90 @@
         <button
           @click="handleSkip"
           :disabled="isLoading"
-          class="w-full bg-card border border-white/10 hover:border-volt/50 text-paper px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-secondary"
         >
-          <Icon icon="mdi:skip-next" class="w-5 h-5" />
-          Skip Question
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:skip-next'" class="w-5 h-5 text-volt" />
+          Skip question
         </button>
       </StickyActionBar>
-      <div v-else-if="isHost" class="card-poster p-4">
+      <div v-else-if="isHost">
         <button
           @click="handleSkip"
           :disabled="isLoading"
-          class="w-full bg-card border border-white/10 hover:border-volt/50 text-paper px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-secondary"
         >
-          <Icon icon="mdi:skip-next" class="w-5 h-5" />
-          Skip Question
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:skip-next'" class="w-5 h-5 text-volt" />
+          Skip question
         </button>
       </div>
     </div>
 
     <!-- Results Phase - Auto-transitioned -->
     <div v-else-if="roomState.gamePhase === 'results'" class="space-y-4 sm:space-y-6">
-      <div class="card-poster p-6 sm:p-8">
-        <h2 class="font-display text-xl sm:text-2xl md:text-3xl font-bold uppercase tracking-wide mb-4 sm:mb-6 text-center">Results</h2>
+      <div class="card-poster p-5 sm:p-8">
+        <div class="text-center mb-5 sm:mb-7">
+          <div class="eyebrow justify-center mb-2">The verdict</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">Results</h2>
+        </div>
 
         <div class="space-y-3 sm:space-y-4">
           <!-- I Have -->
-          <div class="bg-volt/10 border-2 border-volt/40 rounded-lg p-4 sm:p-6">
-            <div class="flex items-center justify-between mb-3">
-              <span class="font-display font-bold uppercase tracking-wide text-base sm:text-lg">I Have</span>
-              <span class="text-3xl sm:text-4xl font-display font-bold text-volt">{{ iHaveCount }}</span>
+          <div class="rounded-3xl bg-white/5 border border-white/10 p-4 sm:p-5">
+            <div class="flex items-end justify-between gap-3 mb-3">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="grid place-items-center w-9 h-9 rounded-full bg-volt text-ink shrink-0">
+                  <Icon icon="mdi:check-bold" class="w-5 h-5" />
+                </span>
+                <span class="font-display font-extrabold text-lg sm:text-xl">I have</span>
+              </span>
+              <span class="text-right shrink-0">
+                <span class="block text-3xl sm:text-4xl font-display font-extrabold text-volt leading-none tabular-nums">{{ votes.length ? Math.round((iHaveCount / votes.length) * 100) : 0 }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ iHaveCount }} {{ iHaveCount === 1 ? 'vote' : 'votes' }}</span>
+              </span>
+            </div>
+            <div class="h-2.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-volt rounded-full transition-[width] duration-700" :style="{ width: (votes.length ? (iHaveCount / votes.length) * 100 : 0) + '%' }" />
             </div>
             <!-- Anonymous: show only totals, Public: show names -->
-            <div v-if="roomState.answerVisibility === 'public' && iHaveVotes.length > 0" class="mt-3 space-y-2">
-              <div
+            <div v-if="roomState.answerVisibility === 'public' && iHaveVotes.length > 0" class="mt-4 flex flex-wrap gap-2">
+              <span
                 v-for="vote in iHaveVotes"
                 :key="vote.socketId || Math.random()"
-                class="text-sm sm:text-base text-paper/80 font-medium"
+                class="name-chip"
               >
-                {{ vote.nickname || 'Player' }}
-              </div>
+                <span class="avatar is-volt w-6 h-6 text-[10px]">{{ (vote.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ vote.nickname || 'Player' }}</span>
+              </span>
             </div>
           </div>
 
           <!-- I Have Not -->
-          <div class="bg-hot/10 border-2 border-hot/40 rounded-lg p-4 sm:p-6">
-            <div class="flex items-center justify-between mb-3">
-              <span class="font-display font-bold uppercase tracking-wide text-base sm:text-lg">I Have Not</span>
-              <span class="text-3xl sm:text-4xl font-display font-bold text-hot">{{ iHaveNotCount }}</span>
+          <div class="rounded-3xl bg-white/5 border border-white/10 p-4 sm:p-5">
+            <div class="flex items-end justify-between gap-3 mb-3">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="grid place-items-center w-9 h-9 rounded-full bg-hot text-white shrink-0">
+                  <Icon icon="mdi:close-thick" class="w-5 h-5" />
+                </span>
+                <span class="font-display font-extrabold text-lg sm:text-xl">I have not</span>
+              </span>
+              <span class="text-right shrink-0">
+                <span class="block text-3xl sm:text-4xl font-display font-extrabold text-hot leading-none tabular-nums">{{ votes.length ? Math.round((iHaveNotCount / votes.length) * 100) : 0 }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ iHaveNotCount }} {{ iHaveNotCount === 1 ? 'vote' : 'votes' }}</span>
+              </span>
+            </div>
+            <div class="h-2.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-hot rounded-full transition-[width] duration-700" :style="{ width: (votes.length ? (iHaveNotCount / votes.length) * 100 : 0) + '%' }" />
             </div>
             <!-- Anonymous: show only totals, Public: show names -->
-            <div v-if="roomState.answerVisibility === 'public' && iHaveNotVotes.length > 0" class="mt-3 space-y-2">
-              <div
+            <div v-if="roomState.answerVisibility === 'public' && iHaveNotVotes.length > 0" class="mt-4 flex flex-wrap gap-2">
+              <span
                 v-for="vote in iHaveNotVotes"
                 :key="vote.socketId || Math.random()"
-                class="text-sm sm:text-base text-paper/80 font-medium"
+                class="name-chip"
               >
-                {{ vote.nickname || 'Player' }}
-              </div>
+                <span class="avatar w-6 h-6 text-[10px]">{{ (vote.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ vote.nickname || 'Player' }}</span>
+              </span>
             </div>
           </div>
         </div>
@@ -146,10 +194,10 @@
         <button
           @click="handleNext"
           :disabled="isLoading"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
-          <Icon icon="mdi:arrow-right" class="w-5 h-5" />
-          {{ isLoading ? 'Loading...' : 'Next Question' }}
+          {{ isLoading ? 'Loading…' : 'Next question' }}
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:arrow-right'" class="w-5 h-5" />
         </button>
       </StickyActionBar>
       <WaitingForHost
@@ -162,10 +210,15 @@
 
     <!-- Game Started but No Question Yet -->
     <div v-else-if="roomState.gamePhase === 'playing' && !roomState.currentPrompt" class="space-y-4 sm:space-y-6">
-      <div class="card-poster p-8 text-center">
-        <Icon icon="mdi:thought-bubble" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 text-hot" />
-        <p class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide mb-2">Game Started!</p>
-        <p class="text-paper/60 mb-6">Waiting for host to load the first question...</p>
+      <div class="card-poster p-7 sm:p-10 text-center">
+        <div class="relative mx-auto mb-5 w-16 h-16">
+          <span class="absolute inset-0 rounded-full bg-hot/30 animate-ping" />
+          <span class="relative grid place-items-center w-16 h-16 rounded-full bg-hot shadow-hard">
+            <Icon icon="mdi:thought-bubble" class="w-8 h-8 text-white" />
+          </span>
+        </div>
+        <p class="text-2xl sm:text-3xl font-display font-extrabold mb-1.5">Game started</p>
+        <p class="text-paper/55 text-sm sm:text-base">Waiting for the host to load the first question…</p>
       </div>
 
       <!-- Host: Load First Question -->
@@ -173,10 +226,10 @@
         <button
           @click="handleNext"
           :disabled="isLoading"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
-          <Icon icon="mdi:arrow-right" class="w-5 h-5" />
-          {{ isLoading ? 'Loading...' : 'Load First Question' }}
+          {{ isLoading ? 'Loading…' : 'Load first question' }}
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:arrow-right'" class="w-5 h-5" />
         </button>
       </StickyActionBar>
     </div>
@@ -365,6 +418,67 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* Large tappable vote cards. Buttons get a GSAP punchScale on click, so the
+   hover lift uses the independent `translate` property, never `transform`. */
+.vote-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 9rem;
+  padding: 1.25rem 0.85rem;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.3s ease, translate 0.35s var(--ease-spring);
+}
+.vote-option:not(:disabled):hover {
+  translate: 0 -3px;
+  border-color: rgba(255, 45, 111, 0.55);
+  background: rgba(255, 45, 111, 0.08);
+}
+.vote-option.is-volt:not(:disabled):hover {
+  border-color: rgba(255, 181, 71, 0.6);
+  background: rgba(255, 181, 71, 0.08);
+}
+.vote-option.is-selected {
+  border-color: var(--color-hot);
+  background: rgba(255, 45, 111, 0.1);
+  box-shadow: var(--glow-hot);
+}
+.vote-option:disabled:not(.is-selected) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vote-option-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+}
+.name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgba(247, 243, 255, 0.88);
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s;

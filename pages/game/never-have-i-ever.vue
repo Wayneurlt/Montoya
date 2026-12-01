@@ -5,32 +5,31 @@
 
     <div class="max-w-4xl mx-auto relative z-10 pt-4 sm:pt-6 md:pt-8">
       <!-- Header with Home Button -->
-      <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-6 sm:mb-8">
-        <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:home" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Home</span>
+      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-6 sm:mb-8">
+        <div class="flex gap-2 min-w-0">
+          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
+            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+            <span>Back</span>
           </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Back</span>
+          <NuxtLink to="/" class="nav-chip" aria-label="Home">
+            <Icon icon="mdi:home" class="w-4 h-4" />
+            <span class="hidden sm:inline">Home</span>
           </NuxtLink>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-          <span class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide bg-hot/15 text-hot border-hot/30 flex items-center gap-1.5 sm:gap-2">
-            <Icon icon="mdi:fire" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>Round {{ roundCount }}</span>
-          </span>
-        </div>
+        <span class="badge-stamp text-[10px] px-3 py-1.5 border border-hot/40 text-hot bg-hot/10 shrink-0">
+          <Icon icon="mdi:fire" class="w-3.5 h-3.5" />
+          <span>Round {{ roundCount }}</span>
+        </span>
       </div>
 
       <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-8">
-        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase mb-4 text-paper">
-          Never Have I <span class="text-hot">Ever</span>
+      <div ref="titleBlockRef" class="text-center mb-7 sm:mb-8">
+        <p class="eyebrow mb-3">{{ isMultiplayer ? 'Everyone votes' : 'Pass & play' }}</p>
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
+          Never have I <span class="text-gradient">ever</span>
         </h1>
-        <p class="text-paper/60 text-sm font-medium">If you have, take a drink!</p>
+        <p class="text-paper/55 text-sm sm:text-base">If you have, take a drink.</p>
       </div>
 
       <!-- Main Question Card -->
@@ -42,14 +41,14 @@
           <div class="text-center relative z-10 w-full">
             <!-- Never Have I Ever prefix -->
             <div class="mb-6 flex justify-center">
-              <div class="badge-stamp px-6 py-3 text-lg bg-hot text-paper">
-                <Icon icon="mdi:hand-pointing-right" class="w-6 h-6" />
-                Never Have I Ever
+              <div class="badge-stamp px-5 py-2.5 text-xs sm:text-sm bg-hot text-white shadow-hard-sm">
+                <Icon icon="mdi:hand-pointing-right" class="w-5 h-5" />
+                Never have I ever
               </div>
             </div>
 
             <!-- Question Text -->
-            <p ref="questionTextRef" class="font-display text-xl md:text-3xl font-bold leading-relaxed px-2 text-paper">
+            <p ref="questionTextRef" class="font-display text-xl md:text-3xl font-extrabold leading-snug px-2 text-paper break-words">
               {{ questionTextWithoutPrefix || 'Get ready to confess...' }}
             </p>
           </div>
@@ -58,21 +57,21 @@
 
       <!-- Primary Action Buttons: kept reachable without scrolling -->
       <StickyActionBar>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
           <button
             @click="handleFetchAnother"
-            class="bg-card hover:bg-white/5 border border-white/10 px-8 py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg flex items-center justify-center gap-3 transition-colors"
+            class="btn btn-secondary md:min-h-[54px]"
           >
-            <Icon icon="mdi:refresh" class="w-6 h-6" />
-            <span>Next Question</span>
+            <Icon icon="mdi:refresh" class="w-5 h-5" />
+            <span>Next question</span>
           </button>
 
           <button
             @click="handleApplyPenaltyClick"
-            class="bg-hot text-paper shadow-hard hover:brightness-110 px-8 py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg flex items-center justify-center gap-3 transition-[filter]"
+            class="btn btn-primary"
           >
             <Icon icon="mdi:glass-cocktail" class="w-6 h-6" />
-            <span>Drink Penalty</span>
+            <span>Drink penalty</span>
           </button>
         </div>
       </StickyActionBar>
@@ -87,7 +86,7 @@
             :class="{ 'is-active': myVote === 'have' }"
           >
             <Icon icon="mdi:check-circle" class="w-7 h-7" />
-            <span class="mode-card-title">I Have</span>
+            <span class="mode-card-title">I have</span>
             <span class="mode-card-desc">Yep, guilty as charged</span>
             <Icon icon="mdi:check-circle" class="mode-card-check" />
           </button>
@@ -98,7 +97,7 @@
             :class="{ 'is-active': myVote === 'haveNot' }"
           >
             <Icon icon="mdi:close-circle" class="w-7 h-7" />
-            <span class="mode-card-title">I Have Not</span>
+            <span class="mode-card-title">I have not</span>
             <span class="mode-card-desc">Never done it</span>
             <Icon icon="mdi:check-circle" class="mode-card-check" />
           </button>
@@ -111,23 +110,26 @@
 
       <!-- Results Display (Multiplayer) -->
       <div v-if="isMultiplayer && roomState && roomState.gamePhase === 'results'" class="mb-6">
-        <div class="card-poster p-6">
-          <h3 class="font-display uppercase tracking-wide text-lg font-bold mb-4 text-center">Results</h3>
-          <div class="grid grid-cols-2 gap-4">
-            <div class="bg-volt/10 border border-volt/30 rounded-lg p-4">
-              <div class="text-3xl font-display font-bold text-volt mb-2">{{ haveCount }}</div>
-              <div class="text-sm font-display uppercase tracking-wide text-volt/80 mb-3">I Have</div>
+        <div class="card-poster p-5 sm:p-6">
+          <div class="text-center mb-4">
+            <p class="eyebrow">The verdict</p>
+            <h3 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Results</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="bg-volt/10 border border-volt/40 rounded-2xl p-4 min-w-0">
+              <div class="text-4xl font-display font-extrabold text-volt mb-1 tabular-nums">{{ haveCount }}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] text-volt/80 mb-3">I have</div>
               <div v-if="roomState && roomState.answerVisibility === 'public'" class="space-y-1">
-                <div v-for="vote in haveVotes" :key="vote.socketId" class="text-xs text-paper/70">
+                <div v-for="vote in haveVotes" :key="vote.socketId" class="text-xs text-paper/70 truncate">
                   {{ vote.nickname }}
                 </div>
               </div>
             </div>
-            <div class="bg-hot/10 border border-hot/30 rounded-lg p-4">
-              <div class="text-3xl font-display font-bold text-hot mb-2">{{ haveNotCount }}</div>
-              <div class="text-sm font-display uppercase tracking-wide text-hot/80 mb-3">I Have Not</div>
+            <div class="bg-hot/10 border border-hot/40 rounded-2xl p-4 min-w-0">
+              <div class="text-4xl font-display font-extrabold text-hot mb-1 tabular-nums">{{ haveNotCount }}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] text-hot/80 mb-3">I have not</div>
               <div v-if="roomState && roomState.answerVisibility === 'public'" class="space-y-1">
-                <div v-for="vote in haveNotVotes" :key="vote.socketId" class="text-xs text-paper/70">
+                <div v-for="vote in haveNotVotes" :key="vote.socketId" class="text-xs text-paper/70 truncate">
                   {{ vote.nickname }}
                 </div>
               </div>
@@ -136,9 +138,10 @@
           <div v-if="isHost" class="mt-4">
             <button
               @click="handleNextRoundClick"
-              class="w-full bg-volt text-ink shadow-hard hover:brightness-110 px-6 py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter]"
+              class="btn btn-primary is-volt"
             >
-              Next Question
+              <Icon icon="mdi:arrow-right" class="w-5 h-5" />
+              Next question
             </button>
           </div>
         </div>
@@ -154,21 +157,21 @@
       <div v-if="!isMultiplayer" class="flex justify-center mb-6">
         <button
           @click="handleMarkAsDoneClick('yes', $event)"
-          class="btn-ghost inline-flex items-center gap-2"
+          class="btn btn-ghost text-sm"
         >
           <Icon icon="mdi:check-circle" class="w-4 h-4" />
-          I Have!
+          I have!
         </button>
       </div>
 
       <!-- Penalty Display -->
       <transition name="bounce-in">
         <div v-if="showPenalty" ref="penaltyBlockRef" class="mb-6">
-          <div class="card-poster border-hot/40 p-6 text-center">
+          <div class="card-poster card-poster-volt p-5 sm:p-6 text-center">
             <div class="flex items-center justify-center gap-3 mb-2">
-              <Icon icon="mdi:beer" class="w-8 h-8 text-hot" />
-              <p class="font-display font-bold uppercase tracking-wide text-xl text-paper">{{ penaltyMessage }}</p>
-              <Icon icon="mdi:beer" class="w-8 h-8 text-hot" />
+              <Icon icon="mdi:beer" class="w-8 h-8 text-volt shrink-0" />
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-paper min-w-0 break-words">{{ penaltyMessage }}</p>
+              <Icon icon="mdi:beer" class="w-8 h-8 text-volt shrink-0" />
             </div>
             <p class="text-paper/60 text-sm mt-2">Bottoms up!</p>
           </div>
@@ -176,30 +179,34 @@
       </transition>
 
       <!-- Game Stats: collapsed by default so it doesn't eat gameplay space -->
-      <div class="card-poster overflow-hidden">
+      <div class="card-poster overflow-hidden" data-aos="fade-up">
         <button
           type="button"
           @click="toggleStats"
-          class="w-full flex items-center justify-between p-4 font-display uppercase tracking-wide text-sm text-paper/70"
+          class="w-full flex items-center justify-between p-4 text-paper/70 hover:text-paper transition-colors"
         >
-          <span class="flex items-center gap-2">
-            <Icon icon="mdi:chart-box" class="w-5 h-5" />
-            <span>Game Stats</span>
+          <span class="flex items-center gap-2.5">
+            <Icon icon="mdi:chart-box" class="w-5 h-5 text-hot" />
+            <span class="eyebrow before:!hidden">Game stats</span>
           </span>
           <Icon icon="mdi:chevron-down" class="w-5 h-5 transition-transform duration-200" :class="{ 'rotate-180': statsExpanded }" />
         </button>
         <div ref="statsBodyRef" class="overflow-hidden" style="height: 0">
-          <div class="grid grid-cols-2 gap-4 px-4 pb-4">
-            <div class="card-poster p-4 text-center">
-              <Icon icon="mdi:star-circle" class="w-8 h-8 mx-auto mb-2 text-hot" />
-              <p class="text-2xl font-display font-bold text-paper">{{ questionCount }}</p>
-              <p class="text-paper/50 text-sm font-display uppercase tracking-wide">Questions Asked</p>
+          <div class="grid grid-cols-2 gap-3 px-4 pb-4">
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 text-center">
+              <span class="w-10 h-10 rounded-xl bg-hot/15 grid place-items-center mx-auto mb-2">
+                <Icon icon="mdi:star-circle" class="w-5 h-5 text-hot" />
+              </span>
+              <p class="text-3xl font-display font-extrabold text-paper tabular-nums">{{ questionCount }}</p>
+              <p class="text-paper/50 text-[11px] font-semibold uppercase tracking-[0.14em] mt-1">Questions asked</p>
             </div>
 
-            <div class="card-poster card-poster-volt p-4 text-center">
-              <Icon icon="mdi:glass-cocktail" class="w-8 h-8 mx-auto mb-2 text-volt" />
-              <p class="text-2xl font-display font-bold text-paper">{{ penaltyCount }}</p>
-              <p class="text-paper/50 text-sm font-display uppercase tracking-wide">Penalties Given</p>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 text-center">
+              <span class="w-10 h-10 rounded-xl bg-volt/15 grid place-items-center mx-auto mb-2">
+                <Icon icon="mdi:glass-cocktail" class="w-5 h-5 text-volt" />
+              </span>
+              <p class="text-3xl font-display font-extrabold text-paper tabular-nums">{{ penaltyCount }}</p>
+              <p class="text-paper/50 text-[11px] font-semibold uppercase tracking-[0.14em] mt-1">Penalties given</p>
             </div>
           </div>
         </div>

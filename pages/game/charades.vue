@@ -12,54 +12,62 @@
       <!-- Home Button & Info -->
       <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-6">
         <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:home" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Home</span>
+          <NuxtLink to="/" class="nav-chip flex-1 sm:flex-initial justify-center">
+            <Icon icon="mdi:home" class="w-4 h-4" />
+            <span>Home</span>
           </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Back</span>
+          <NuxtLink to="/setup?step=game-selection" class="nav-chip flex-1 sm:flex-initial justify-center">
+            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+            <span>Back</span>
           </NuxtLink>
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-          <span class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide bg-paper/10 text-paper border-paper/20 flex items-center gap-1.5 whitespace-nowrap">
+          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-white/5 text-paper/80 border border-white/15 whitespace-nowrap">
             <Icon icon="mdi:account-group" class="w-3.5 h-3.5" />
             Family
           </span>
-          <span class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide bg-hot/15 text-hot border-hot/30 whitespace-nowrap">
+          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot/10 text-hot border border-hot/30 whitespace-nowrap">
             Round {{ roundCount }}
           </span>
         </div>
       </div>
 
       <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-8">
-        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase mb-4 text-paper flex items-center justify-center gap-3">
-          <Icon icon="mdi:drama-masks" class="w-9 h-9 sm:w-11 sm:h-11 text-hot" />
-          Charades
+      <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
+        <div class="eyebrow mb-3">
+          <Icon icon="mdi:drama-masks" class="w-4 h-4 text-hot" />
+          No talking allowed
+        </div>
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
+          <span class="text-gradient">Charades</span>
         </h1>
-        <p class="text-paper/60 text-sm font-medium px-2">Act it out without speaking! Your team has to guess what you're acting.</p>
+        <p class="text-paper/55 text-sm font-medium px-2 max-w-md mx-auto">Act it out without speaking. Your team has to guess what you're acting.</p>
       </div>
 
       <!-- Current Actor -->
-      <div ref="turnBlockRef" class="card-poster p-4 mb-6">
-        <div class="text-center">
-          <div class="text-xs font-display uppercase tracking-wider text-paper/50 mb-1">Current Actor</div>
-          <div class="text-xl font-bold font-display uppercase">{{ currentPlayer?.name }}</div>
+      <div ref="turnBlockRef" class="card-poster p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-center gap-4">
+          <div class="avatar w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl">
+            {{ (currentPlayer?.name || '?').charAt(0).toUpperCase() }}
+          </div>
+          <div class="text-left min-w-0">
+            <div class="eyebrow !text-[10px]">Now acting</div>
+            <div class="text-2xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</div>
+          </div>
         </div>
       </div>
 
       <!-- Timer -->
-      <div v-if="timerActive" ref="timerBlockRef" class="card-poster p-4 mb-6">
-        <div class="flex justify-between items-center mb-2">
+      <div v-if="timerActive" ref="timerBlockRef" class="card-poster p-4 sm:p-5 mb-6">
+        <div class="flex justify-between items-center mb-3">
           <div class="flex items-center gap-2">
-            <Icon icon="mdi:timer" class="w-5 h-5 text-hot" />
-            <span class="font-display uppercase tracking-wide text-sm">Time Remaining</span>
+            <Icon icon="mdi:timer-outline" class="w-5 h-5 text-hot" />
+            <span class="eyebrow !text-[10px] before:!hidden">Time remaining</span>
           </div>
           <span
             ref="timerNumberRef"
-            class="font-bold font-display text-lg tabular-nums"
+            class="font-extrabold font-display text-2xl tabular-nums"
             :class="timeLeft <= 10 ? 'text-hot' : 'text-volt'"
           >
             {{ timeLeft }}s
@@ -77,27 +85,28 @@
       <div v-if="!currentPrompt && !timerActive" class="text-center py-8 sm:py-10 md:py-12">
         <button
           @click="handleDrawPrompt($event)"
-          class="bg-hot text-paper shadow-hard hover:brightness-110 px-8 sm:px-10 md:px-12 py-4 sm:py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg sm:text-xl transition-[filter]"
+          class="btn btn-primary !w-auto px-10 text-lg"
         >
-          <Icon icon="mdi:cards" class="w-6 h-6 sm:w-7 sm:h-7 inline-block mr-2 -mt-1" />
-          Draw Card
+          <Icon icon="mdi:cards" class="w-6 h-6" />
+          Draw a card
         </button>
       </div>
 
       <!-- Show Prompt (Hidden from others) -->
       <div v-else class="space-y-4 sm:space-y-5 md:space-y-6 mb-6">
         <div class="max-w-md mx-auto">
-          <div ref="promptCardRef" class="card-face is-volt p-6 sm:p-8 md:p-10 min-h-[240px] flex items-center justify-center">
+          <div ref="promptCardRef" class="card-face is-volt p-6 sm:p-8 md:p-10 min-h-[260px] flex items-center justify-center">
             <div class="card-index card-index-tl text-volt"><Icon icon="mdi:drama-masks" class="w-3.5 h-3.5" />C</div>
             <div class="card-index card-index-br text-volt"><Icon icon="mdi:drama-masks" class="w-3.5 h-3.5" />C</div>
             <div class="text-center w-full">
               <div class="mb-5 flex justify-center">
-                <div class="badge-stamp px-5 py-2.5 text-base bg-volt text-ink">
-                  <Icon icon="mdi:tag" class="w-5 h-5" />
+                <div class="badge-stamp px-4 py-1.5 text-[11px] bg-volt/10 text-volt border border-volt/35">
+                  <Icon icon="mdi:tag" class="w-4 h-4" />
                   {{ currentCategory }}
                 </div>
               </div>
-              <p class="font-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-paper">{{ currentPrompt }}</p>
+              <div class="eyebrow !text-[10px] mb-2 before:!hidden">Act out</div>
+              <p class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.05] text-paper break-words">{{ currentPrompt }}</p>
             </div>
           </div>
         </div>
@@ -107,16 +116,16 @@
           <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full">
             <button
               @click="handleCorrectGuess($event)"
-              class="bg-volt text-ink shadow-hard hover:brightness-110 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg transition-[filter] flex items-center justify-center gap-2"
+              class="btn btn-primary is-volt !px-4"
             >
-              <Icon icon="mdi:check-circle" class="w-5 h-5 sm:w-6 sm:h-6" />
+              <Icon icon="mdi:check-circle" class="w-5 h-5" />
               Correct!
             </button>
             <button
               @click="handleSkipPrompt($event)"
-              class="bg-card hover:bg-white/5 border border-white/10 py-3 sm:py-4 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg transition-colors flex items-center justify-center gap-2"
+              class="btn btn-secondary !min-h-[54px] !px-4"
             >
-              <Icon icon="mdi:skip-next" class="w-5 h-5 sm:w-6 sm:h-6" />
+              <Icon icon="mdi:skip-next" class="w-5 h-5" />
               Skip
             </button>
           </div>
@@ -124,11 +133,11 @@
       </div>
 
       <!-- Score Board: collapsed by default so it doesn't eat gameplay space -->
-      <div class="card-poster overflow-hidden">
+      <div class="card-poster overflow-hidden" data-aos="fade-up">
         <button
           type="button"
           @click="toggleScoreboard"
-          class="w-full flex items-center justify-between p-4 font-display uppercase tracking-wide text-sm text-paper/70"
+          class="w-full flex items-center justify-between p-4 font-display font-bold text-sm text-paper/75 hover:text-paper transition-colors"
         >
           <span class="flex items-center gap-2">
             <Icon icon="mdi:trophy" class="w-5 h-5 text-volt" />
@@ -141,11 +150,14 @@
             <div
               v-for="player in players"
               :key="player.id"
-              class="flex justify-between items-center p-2 sm:p-3 rounded-md border"
-              :class="player.id === currentPlayer?.id ? 'bg-hot/15 border-hot/30' : 'bg-white/5 border-transparent'"
+              class="flex justify-between items-center gap-3 p-2.5 sm:p-3 rounded-2xl border"
+              :class="player.id === currentPlayer?.id ? 'bg-hot/10 border-hot/40' : 'bg-white/5 border-white/10'"
             >
-              <span class="font-medium text-sm sm:text-base">{{ player.name }}</span>
-              <span class="font-bold font-display text-lg sm:text-xl text-volt">{{ scores[player.id] || 0 }}</span>
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="avatar w-8 h-8 text-sm" :class="player.id === currentPlayer?.id ? '' : 'is-iris'">{{ (player.name || '?').charAt(0).toUpperCase() }}</span>
+                <span class="font-semibold text-sm sm:text-base truncate">{{ player.name }}</span>
+              </span>
+              <span class="font-extrabold font-display text-xl sm:text-2xl text-volt">{{ scores[player.id] || 0 }}</span>
             </div>
           </div>
         </div>

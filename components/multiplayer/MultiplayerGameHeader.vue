@@ -1,39 +1,29 @@
 <template>
-  <div class="flex justify-between items-center mb-6 gap-2">
-    <button
-      @click="emit('back-to-lobby')"
-      class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base"
-    >
-      <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-      <span class="font-medium hidden sm:inline">Back to Lobby</span>
+  <div class="flex justify-between items-center mb-6 gap-2" data-aos="fade-down" data-aos-duration="600">
+    <button @click="emit('back-to-lobby')" class="nav-chip" aria-label="Back to lobby">
+      <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+      <span class="hidden sm:inline">Lobby</span>
     </button>
-    <div class="text-center">
-      <div class="text-[10px] sm:text-xs font-display uppercase tracking-wide text-paper/50 mb-1">Room Code</div>
-      <button
-        @click="handleCopy"
-        class="group relative bg-card border border-white/10 hover:border-hot/50 rounded-md px-3 sm:px-4 py-1.5 sm:py-2 transition-colors"
-        :title="copied ? 'Copied!' : 'Click to copy'"
-      >
-        <div class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide text-hot flex items-center justify-center gap-2">
-          {{ roomCode }}
-          <Icon icon="mdi:content-copy" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-paper/50 group-hover:text-paper/80 transition-colors" />
-        </div>
-        <transition name="fade">
-          <div v-if="copied" class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 bg-volt text-ink px-3 py-1 rounded-md text-xs font-display uppercase tracking-wide whitespace-nowrap shadow-hard-sm">
-            Copied!
-          </div>
-        </transition>
-      </button>
-    </div>
-    <div v-if="isHost" class="flex">
-      <button
-        @click="emit('change-game')"
-        class="bg-card border border-white/10 hover:border-volt/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base"
-      >
-        <Icon icon="mdi:gamepad-variant" class="w-4 h-4 sm:w-5 sm:h-5 text-volt" />
-        <span class="font-medium hidden sm:inline">Change Game</span>
-      </button>
-    </div>
+
+    <button
+      @click="handleCopy"
+      class="room-pill group"
+      :title="copied ? 'Copied!' : 'Tap to copy room code'"
+    >
+      <span class="live-dot" />
+      <span class="text-[10px] uppercase tracking-[0.2em] text-paper/45 font-semibold hidden sm:inline">Room</span>
+      <span class="font-display font-extrabold text-lg sm:text-xl tracking-[0.18em] text-gradient">{{ roomCode }}</span>
+      <Icon :icon="copied ? 'mdi:check' : 'mdi:content-copy'" class="w-4 h-4 transition-colors" :class="copied ? 'text-aqua' : 'text-paper/40 group-hover:text-paper/80'" />
+      <transition name="pop">
+        <span v-if="copied" class="copied-toast">Copied!</span>
+      </transition>
+    </button>
+
+    <button v-if="isHost" @click="emit('change-game')" class="nav-chip" aria-label="Change game">
+      <Icon icon="mdi:cards-playing-outline" class="w-4 h-4 text-volt" />
+      <span class="hidden sm:inline">Switch game</span>
+    </button>
+    <span v-else class="w-[42px] sm:w-[120px]" aria-hidden="true" />
   </div>
 </template>
 
@@ -79,13 +69,50 @@ const handleCopy = (evt: MouseEvent) => {
 </script>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s;
+.room-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
-
-.fade-enter-from,
-.fade-leave-to {
+.room-pill:hover {
+  border-color: rgba(255, 45, 111, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+.copied-toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-image: var(--grad-volt);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  z-index: 5;
+}
+.pop-enter-active {
+  transition: opacity 0.2s ease, transform 0.4s var(--ease-spring);
+}
+.pop-leave-active {
+  transition: opacity 0.2s ease;
+}
+.pop-enter-from {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-6px) scale(0.8);
+}
+.pop-leave-to {
   opacity: 0;
 }
 </style>

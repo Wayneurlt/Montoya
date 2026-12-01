@@ -7,37 +7,43 @@
       <!-- Header with Home Button -->
       <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
         <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:home" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Home</span>
+          <NuxtLink to="/" class="nav-chip flex-1 sm:flex-initial justify-center">
+            <Icon icon="mdi:home" class="w-4 h-4" />
+            <span>Home</span>
           </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Back</span>
+          <NuxtLink to="/setup?step=game-selection" class="nav-chip flex-1 sm:flex-initial justify-center">
+            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+            <span>Back</span>
           </NuxtLink>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-          <div class="bg-card border border-white/10 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md">
-            <div class="text-[10px] sm:text-xs text-paper/50 font-display uppercase tracking-wide">Current Turn</div>
-            <div class="text-xs sm:text-sm font-bold font-display uppercase flex items-center gap-1 sm:gap-1.5">
-              <span class="truncate max-w-[100px] sm:max-w-none">{{ currentPlayer?.name || 'Player' }}</span>
-              <span class="text-xs sm:text-base flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : currentPlayer?.gender === 'female' ? '♀' : '' }}</span>
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-end min-w-0">
+          <div class="glass rounded-full flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 min-w-0">
+            <div class="avatar w-8 h-8 text-sm">
+              {{ (currentPlayer?.name || 'P').charAt(0).toUpperCase() }}
+            </div>
+            <div class="min-w-0 text-left">
+              <div class="eyebrow !text-[9px] !gap-1.5 before:!w-3">Now playing</div>
+              <div class="text-sm font-display font-extrabold text-paper flex items-center gap-1 leading-tight">
+                <span class="truncate max-w-[110px] sm:max-w-[160px]">{{ currentPlayer?.name || 'Player' }}</span>
+                <span class="text-xs flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : currentPlayer?.gender === 'female' ? '♀' : '' }}</span>
+              </div>
             </div>
           </div>
-          <span class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide bg-hot/15 text-hot border-hot/30 flex items-center gap-1.5 sm:gap-2">
-            <Icon icon="mdi:head-question" class="w-4 h-4 sm:w-5 sm:h-5" />
+          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot/10 text-hot border border-hot/30 flex-shrink-0">
+            <Icon icon="mdi:head-question" class="w-3.5 h-3.5" />
             <span>Round {{ roundCount }}</span>
           </span>
         </div>
       </div>
 
       <!-- Game Title Card -->
-      <div ref="titleBlockRef" class="text-center mb-4 sm:mb-6">
-        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold uppercase mb-1 sm:mb-2 text-paper">
-          Would You <span class="text-hot">Rather</span>
+      <div ref="titleBlockRef" class="text-center mb-5 sm:mb-8">
+        <div class="eyebrow mb-3">Dilemma time</div>
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-2 text-paper">
+          Would you <span class="text-gradient">rather</span>
         </h1>
-        <p class="text-paper/60 text-sm font-medium">Make impossible choices!</p>
+        <p class="text-paper/55 text-sm font-medium">Make impossible choices.</p>
       </div>
 
       <!-- Main Question Card with Split Display -->
@@ -47,8 +53,8 @@
           <div v-if="parsedQuestion" class="relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             <!-- Decorative VS badge (only shown once options sit side-by-side, md+) -->
             <div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center justify-center">
-              <div class="bg-hot text-paper px-5 py-2.5 rounded-full shadow-hard rotate-12">
-                <span class="font-display font-black text-xl uppercase">VS</span>
+              <div class="avatar is-iris w-14 h-14 text-lg rotate-12">
+                <span class="font-display font-extrabold">vs</span>
               </div>
             </div>
 
@@ -60,7 +66,7 @@
               :class="{ 'is-active': selectedOption === 'A', 'opacity-50 cursor-not-allowed': isMultiplayer && hasVoted }"
             >
               <span class="mode-card-title text-xs opacity-70">Option A</span>
-              <p class="font-display text-lg md:text-xl font-bold text-center leading-snug px-1">
+              <p class="font-display text-xl md:text-2xl font-extrabold text-center leading-snug px-1 py-2">
                 {{ parsedQuestion.optionA }}
               </p>
               <Icon icon="mdi:check-circle" class="mode-card-check" />
@@ -74,7 +80,7 @@
               :class="{ 'is-active': selectedOption === 'B', 'opacity-50 cursor-not-allowed': isMultiplayer && hasVoted }"
             >
               <span class="mode-card-title text-xs opacity-70">Option B</span>
-              <p class="font-display text-lg md:text-xl font-bold text-center leading-snug px-1">
+              <p class="font-display text-xl md:text-2xl font-extrabold text-center leading-snug px-1 py-2">
                 {{ parsedQuestion.optionB }}
               </p>
               <Icon icon="mdi:check-circle" class="mode-card-check" />
@@ -87,12 +93,12 @@
             <div class="card-index card-index-br text-hot"><Icon icon="mdi:head-question" class="w-3.5 h-3.5" />W</div>
             <div class="text-center w-full">
               <div class="mb-6 flex justify-center">
-                <div class="badge-stamp px-6 py-3 text-lg bg-hot text-paper">
-                  <Icon icon="mdi:head-question" class="w-6 h-6" />
-                  Would You Rather
+                <div class="badge-stamp px-4 py-1.5 text-[11px] bg-hot/10 text-hot border border-hot/30">
+                  <Icon icon="mdi:head-question" class="w-4 h-4" />
+                  Would you rather
                 </div>
               </div>
-              <p class="font-display text-xl md:text-3xl font-bold leading-relaxed px-2 text-paper">
+              <p class="font-display text-2xl md:text-4xl font-extrabold leading-tight px-2 text-paper">
                 {{ question?.text || 'Ready for tough choices?' }}
               </p>
             </div>
@@ -102,12 +108,15 @@
 
       <!-- Multiplayer Results -->
       <div v-if="isMultiplayer && roomState && roomState.gamePhase === 'results'" class="mb-6">
-        <div class="card-poster p-6">
-          <h3 class="font-display uppercase tracking-wide text-lg font-bold mb-4 text-center">Results</h3>
-          <div class="grid grid-cols-2 gap-4">
-            <div class="bg-hot/10 border border-hot/30 rounded-lg p-4">
-              <div class="text-3xl font-display font-bold text-hot mb-2">{{ optionACount }}</div>
-              <div class="text-sm font-display uppercase tracking-wide text-hot/80 mb-3">Option A</div>
+        <div class="card-poster p-5 sm:p-6">
+          <div class="text-center mb-4">
+            <div class="eyebrow mb-1">The verdict</div>
+            <h3 class="font-display text-2xl font-extrabold">Results</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="bg-hot/10 border border-hot/30 rounded-2xl p-4">
+              <div class="text-4xl font-display font-extrabold text-hot mb-1">{{ optionACount }}</div>
+              <div class="eyebrow !text-[10px] !text-hot/80 mb-3">Option A</div>
               <div class="h-2 bg-white/10 rounded-full overflow-hidden">
                 <div class="h-full bg-hot transition-all duration-500" :style="{ width: `${optionAPercentage}%` }"></div>
               </div>
@@ -117,9 +126,9 @@
                 </div>
               </div>
             </div>
-            <div class="bg-volt/10 border border-volt/30 rounded-lg p-4">
-              <div class="text-3xl font-display font-bold text-volt mb-2">{{ optionBCount }}</div>
-              <div class="text-sm font-display uppercase tracking-wide text-volt/80 mb-3">Option B</div>
+            <div class="bg-volt/10 border border-volt/30 rounded-2xl p-4">
+              <div class="text-4xl font-display font-extrabold text-volt mb-1">{{ optionBCount }}</div>
+              <div class="eyebrow !text-[10px] !text-volt/80 mb-3">Option B</div>
               <div class="h-2 bg-white/10 rounded-full overflow-hidden">
                 <div class="h-full bg-volt transition-all duration-500" :style="{ width: `${optionBPercentage}%` }"></div>
               </div>
@@ -133,9 +142,10 @@
           <div v-if="isHost" class="mt-4">
             <button
               @click="handleNextRoundClick"
-              class="w-full bg-volt text-ink shadow-hard hover:brightness-110 px-6 py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter]"
+              class="btn btn-primary is-volt"
             >
-              Next Question
+              <Icon icon="mdi:arrow-right" class="w-5 h-5" />
+              Next question
             </button>
           </div>
         </div>
@@ -143,21 +153,21 @@
 
       <!-- Primary Action Buttons: kept reachable without scrolling -->
       <StickyActionBar v-if="!isMultiplayer || !roomState || roomState.gamePhase !== 'playing'">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
           <button
             @click="handleFetchAnotherClick"
-            class="bg-card hover:bg-white/5 border border-white/10 px-8 py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg flex items-center justify-center gap-3 transition-colors"
+            class="btn btn-secondary"
           >
-            <Icon icon="mdi:refresh" class="w-6 h-6" />
-            <span>Next Dilemma</span>
+            <Icon icon="mdi:refresh" class="w-5 h-5" />
+            <span>Next dilemma</span>
           </button>
 
           <button
             @click="handleApplyPenaltyClick"
-            class="bg-hot text-paper shadow-hard hover:brightness-110 px-8 py-5 rounded-lg font-display font-bold uppercase tracking-wide text-lg flex items-center justify-center gap-3 transition-[filter]"
+            class="btn btn-primary"
           >
-            <Icon icon="mdi:glass-cocktail" class="w-6 h-6" />
-            <span>Can't Decide? Drink!</span>
+            <Icon icon="mdi:glass-cocktail" class="w-5 h-5" />
+            <span>Can't decide? Drink!</span>
           </button>
         </div>
       </StickyActionBar>
@@ -171,27 +181,28 @@
       <!-- Penalty Display -->
       <transition name="bounce-in">
         <div v-if="showPenalty" ref="penaltyBlockRef" class="mb-6">
-          <div class="card-poster border-hot/40 p-6 text-center">
+          <div class="card-face p-6 text-center">
+            <div class="eyebrow mb-2">Penalty</div>
             <div class="flex items-center justify-center gap-3 mb-2">
-              <Icon icon="mdi:bottle-wine" class="w-8 h-8 text-hot" />
-              <p class="font-display font-bold uppercase tracking-wide text-xl text-paper">{{ penaltyMessage }}</p>
-              <Icon icon="mdi:bottle-wine" class="w-8 h-8 text-hot" />
+              <Icon icon="mdi:bottle-wine" class="w-7 h-7 text-hot flex-shrink-0" />
+              <p class="font-display font-extrabold text-2xl text-paper">{{ penaltyMessage }}</p>
+              <Icon icon="mdi:bottle-wine" class="w-7 h-7 text-hot flex-shrink-0" />
             </div>
-            <p class="text-paper/60 text-sm mt-2">Indecision has consequences!</p>
+            <p class="text-paper/55 text-sm mt-2">Indecision has consequences.</p>
           </div>
         </div>
       </transition>
 
       <!-- Game Stats: collapsed by default so it doesn't eat gameplay space -->
-      <div class="card-poster overflow-hidden">
+      <div class="card-poster overflow-hidden" data-aos="fade-up">
         <button
           type="button"
           @click="toggleStats"
-          class="w-full flex items-center justify-between p-4 font-display uppercase tracking-wide text-sm text-paper/70"
+          class="w-full flex items-center justify-between p-4 font-display font-bold text-sm text-paper/75 hover:text-paper transition-colors"
         >
           <span class="flex items-center gap-2">
-            <Icon icon="mdi:chart-box" class="w-5 h-5" />
-            <span>Game Stats</span>
+            <Icon icon="mdi:chart-box" class="w-5 h-5 text-hot" />
+            <span>Game stats</span>
           </span>
           <Icon icon="mdi:chevron-down" class="w-5 h-5 transition-transform duration-200" :class="{ 'rotate-180': statsExpanded }" />
         </button>

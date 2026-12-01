@@ -3,61 +3,75 @@
     <BackgroundIcons />
 
     <!-- Error State -->
-    <div v-if="error" class="max-w-3xl mx-auto mt-8">
-      <div class="card-poster p-4">
-        <div class="flex items-center gap-2">
-          <Icon icon="mdi:alert-circle" class="w-6 h-6 text-hot" />
-          <p class="text-paper font-semibold">{{ error }}</p>
+    <div v-if="error" class="state-screen relative z-10">
+      <div class="card-poster w-full max-w-md p-7 sm:p-9 text-center" data-aos="zoom-in" data-aos-duration="500">
+        <div class="relative mx-auto mb-6 w-20 h-20">
+          <span class="absolute inset-0 rounded-full bg-wine/30 animate-ping" />
+          <span class="relative grid place-items-center w-20 h-20 rounded-full bg-hot shadow-hard">
+            <Icon icon="mdi:alert-circle-outline" class="w-10 h-10 text-white" />
+          </span>
         </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Something went wrong</h2>
+        <p class="text-sm sm:text-base text-paper/60 mb-7 break-words">{{ error }}</p>
+        <button @click="handleLeaveRoom" class="btn btn-primary">
+          <Icon icon="mdi:logout-variant" class="w-5 h-5" />
+          Leave room
+        </button>
       </div>
-      <button
-        @click="handleLeaveRoom"
-        class="mt-4 w-full bg-hot/10 hover:bg-hot/20 text-hot px-4 py-2 rounded-md border border-hot/30 transition-all font-display uppercase tracking-wide text-sm"
-      >
-        Leave Room
-      </button>
     </div>
 
     <!-- Connection Lost - reconnection attempts exhausted, or our own reconnect poll gave up -->
-    <div v-else-if="connectionLost || reconnectGaveUp" class="max-w-3xl mx-auto mt-8 text-center py-12">
-      <Icon icon="mdi:wifi-off" class="w-16 h-16 mx-auto mb-4 text-hot" />
-      <p class="text-xl font-semibold mb-4">Lost connection to the room.</p>
-      <div class="flex items-center justify-center gap-3">
-        <button
-          @click="handleRetryConnection"
-          class="bg-hot text-paper shadow-hard-sm hover:brightness-110 px-4 py-2 rounded-md transition-[filter] font-display font-bold uppercase tracking-wide text-sm"
-        >
-          Retry
-        </button>
-        <button
-          @click="handleLeaveRoom"
-          class="bg-card border border-white/10 hover:bg-white/5 px-4 py-2 rounded-md transition-all font-display uppercase tracking-wide text-sm"
-        >
-          Back to Lobby
-        </button>
+    <div v-else-if="connectionLost || reconnectGaveUp" class="state-screen relative z-10">
+      <div class="card-poster w-full max-w-md p-7 sm:p-9 text-center" data-aos="zoom-in" data-aos-duration="500">
+        <div class="relative mx-auto mb-6 w-20 h-20">
+          <span class="absolute inset-0 rounded-full bg-hot/40 animate-ping" />
+          <span class="relative grid place-items-center w-20 h-20 rounded-full bg-hot shadow-hard">
+            <Icon icon="mdi:wifi-off" class="w-10 h-10 text-white" />
+          </span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Lost connection</h2>
+        <p class="text-sm sm:text-base text-paper/60 mb-7">
+          We couldn't reach the room<template v-if="safeRoomState.roomCode || pendingRoomCode"> <span class="font-display font-bold text-gradient tracking-[0.12em]">{{ safeRoomState.roomCode || pendingRoomCode }}</span></template>. Check your signal and try again.
+        </p>
+        <div class="grid gap-3">
+          <button @click="handleRetryConnection" class="btn btn-primary">
+            <Icon icon="mdi:refresh" class="w-5 h-5" />
+            Retry
+          </button>
+          <button @click="handleLeaveRoom" class="btn btn-secondary">
+            <Icon icon="mdi:arrow-left" class="w-5 h-5" />
+            Back to lobby
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div v-else-if="!isConnected || !safeRoomState.roomCode" class="max-w-3xl mx-auto mt-8 text-center py-12">
-      <div class="animate-pulse">
-        <Icon icon="mdi:loading" class="w-16 h-16 mx-auto mb-4 text-hot animate-spin" />
-        <p class="text-xl font-semibold">{{ isReconnecting ? 'Reconnecting to room...' : 'Connecting to room...' }}</p>
-        <p v-if="safeRoomState.roomCode || pendingRoomCode" class="text-sm text-paper/60 mt-1">
-          Room <span class="font-display font-bold text-hot">{{ safeRoomState.roomCode || pendingRoomCode }}</span>
+    <div v-else-if="!isConnected || !safeRoomState.roomCode" class="state-screen relative z-10">
+      <div class="w-full max-w-md text-center">
+        <div class="relative mx-auto mb-7 w-20 h-20">
+          <span class="absolute inset-0 rounded-full bg-hot/35 animate-ping" />
+          <span class="relative grid place-items-center w-20 h-20 rounded-full bg-hot shadow-hard">
+            <Icon icon="svg-spinners:180-ring" class="w-10 h-10 text-white" />
+          </span>
+        </div>
+        <div class="eyebrow justify-center mb-3">{{ isReconnecting ? 'Reconnecting' : 'Connecting' }}</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
+          {{ isReconnecting ? 'Getting you back in…' : 'Joining the room…' }}
+        </h2>
+        <p v-if="safeRoomState.roomCode || pendingRoomCode" class="text-sm sm:text-base text-paper/60">
+          Room <span class="font-display font-extrabold text-gradient tracking-[0.12em]">{{ safeRoomState.roomCode || pendingRoomCode }}</span>
           · {{ gameDisplayName }}
         </p>
-        <button
-          @click="handleLeaveRoom"
-          class="mt-4 bg-card border border-white/10 hover:bg-white/5 px-4 py-2 rounded-md transition-all font-display uppercase tracking-wide text-sm"
-        >
+        <p v-else class="text-sm sm:text-base text-paper/60">{{ gameDisplayName }}</p>
+        <button @click="handleLeaveRoom" class="btn btn-secondary max-w-[220px] mx-auto mt-8">
           Cancel
         </button>
       </div>
     </div>
 
     <!-- Game Content -->
-    <div v-else>
+    <div v-else class="relative z-10">
       <!-- Passive Sync Games (Truth or Dare, Dice of Desire, Do or Drink) -->
       <MultiplayerTruthOrDare
         v-if="gameType === 'truth-or-dare'"
@@ -99,26 +113,32 @@
       />
 
       <!-- Unknown Game -->
-      <div v-else class="max-w-3xl mx-auto mt-8 text-center py-12">
-        <div class="card-poster p-6">
-          <Icon icon="mdi:alert" class="w-16 h-16 mx-auto mb-4 text-hot" />
-          <p class="text-xl font-semibold">Unknown game type: {{ gameType }}</p>
-          <button
-            @click="handleLeaveRoom"
-            class="mt-4 bg-hot/10 hover:bg-hot/20 text-hot px-4 py-2 rounded-md border border-hot/30 transition-all font-display uppercase tracking-wide text-sm"
-          >
-            Return to Lobby
+      <div v-else class="state-screen">
+        <div class="card-poster w-full max-w-md p-7 sm:p-9 text-center" data-aos="zoom-in" data-aos-duration="500">
+          <div class="relative mx-auto mb-6 w-20 h-20">
+            <span class="relative grid place-items-center w-20 h-20 rounded-full bg-volt shadow-hard">
+              <Icon icon="mdi:cards-playing-outline" class="w-10 h-10 text-ink" />
+            </span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Unknown game</h2>
+          <p class="text-sm sm:text-base text-paper/60 mb-7 break-words">
+            We don't have a game called <span class="font-semibold text-paper">{{ gameType }}</span>.
+          </p>
+          <button @click="handleLeaveRoom" class="btn btn-primary">
+            <Icon icon="mdi:arrow-left" class="w-5 h-5" />
+            Return to lobby
           </button>
         </div>
       </div>
 
       <!-- Quick emoji reactions -->
-      <div class="fixed bottom-4 right-3 z-40 flex gap-1.5 bg-card/90 backdrop-blur border border-white/10 rounded-full px-2 py-1.5 shadow-hard-sm">
+      <div class="glass fixed bottom-4 right-3 z-40 flex gap-1 rounded-full px-1.5 py-1.5 shadow-hard-sm max-w-[calc(100vw-1.5rem)]">
         <button
           v-for="emoji in REACTION_EMOJIS"
           :key="emoji"
           @click="handleSendReaction(emoji)"
-          class="text-lg leading-none w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+          class="reaction-btn text-lg leading-none w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10"
+          :aria-label="`React ${emoji}`"
         >
           {{ emoji }}
         </button>
@@ -366,3 +386,22 @@ onMounted(() => {
 })
 </script>
 
+<style scoped>
+.state-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 2rem);
+  min-height: calc(100dvh - 2rem);
+  padding: 2rem 0.25rem;
+}
+.reaction-btn {
+  transition: background-color 0.2s ease, scale 0.2s var(--ease-spring);
+}
+.reaction-btn:hover {
+  scale: 1.18;
+}
+.reaction-btn:active {
+  scale: 0.9;
+}
+</style>

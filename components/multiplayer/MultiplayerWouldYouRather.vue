@@ -11,18 +11,22 @@
     </div>
 
     <!-- Game Title -->
-    <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
-      <h1 class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold uppercase mb-2 sm:mb-4 text-paper">
-        Would You <span class="text-hot">Rather</span>
+    <div ref="titleBlockRef" class="text-center mb-5 sm:mb-7">
+      <div class="eyebrow justify-center mb-2 sm:mb-3">Multiplayer</div>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-none mb-3 text-paper">
+        Would you <span class="text-gradient">rather</span>
       </h1>
-      <p class="text-paper/60 text-xs sm:text-sm font-medium">{{ roomState.answerVisibility === 'anonymous' ? 'Anonymous Mode' : 'Public Mode' }}</p>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-semibold text-paper/65">
+        <Icon :icon="roomState.answerVisibility === 'anonymous' ? 'mdi:incognito' : 'mdi:eye-outline'" class="w-3.5 h-3.5 text-iris" />
+        {{ roomState.answerVisibility === 'anonymous' ? 'Anonymous mode' : 'Public mode' }}
+      </span>
     </div>
 
     <!-- Loading State -->
-    <div v-if="questionsLoading" class="mb-4 sm:mb-6 card-poster p-4 text-center">
+    <div v-if="questionsLoading" class="mb-4 sm:mb-6 glass rounded-2xl p-4 text-center">
       <div class="flex items-center justify-center gap-3">
-        <Icon icon="svg-spinners:3-dots-fade" class="w-6 h-6 text-hot" />
-        <span class="font-medium">Loading questions from database...</span>
+        <Icon icon="svg-spinners:180-ring" class="w-5 h-5 text-hot" />
+        <span class="font-medium text-paper/75 text-sm sm:text-base">Shuffling the questions…</span>
       </div>
     </div>
 
@@ -41,22 +45,22 @@
           @click="handleVote('Option A', $event)"
           :disabled="isSubmitting || hasVoted"
           :class="[
-            'mode-card min-h-[180px] sm:min-h-[220px]',
-            { 'is-active': myVote === 'Option A' },
-            { 'opacity-50 cursor-not-allowed': hasVoted && myVote !== 'Option A' }
+            'vote-option wyr-option',
+            { 'is-selected': myVote === 'Option A' },
+            { 'is-dimmed': hasVoted && myVote !== 'Option A' }
           ]"
         >
-          <span class="mode-card-title">Option A</span>
-          <p class="text-sm sm:text-base font-medium text-center leading-relaxed">
+          <span class="wyr-tag bg-hot text-white">A</span>
+          <Icon v-if="myVote === 'Option A'" icon="mdi:check-circle" class="absolute top-4 right-4 w-6 h-6 text-hot" />
+          <p class="font-display text-xl sm:text-2xl font-extrabold text-paper text-center leading-snug break-words px-2">
             {{ parsedOptions.optionA }}
           </p>
-          <Icon icon="mdi:check-circle" class="mode-card-check" />
         </button>
 
         <!-- VS Badge -->
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 hidden md:block">
-          <div class="bg-ink border-2 border-white/20 px-4 py-2 rounded-full shadow-hard-sm">
-            <span class="font-display font-bold uppercase text-sm text-paper/70">VS</span>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+          <div class="grid place-items-center w-12 h-12 rounded-full bg-card-solid border border-white/15 shadow-hard-sm">
+            <span class="font-display font-extrabold text-sm text-gradient">vs</span>
           </div>
         </div>
 
@@ -65,141 +69,181 @@
           @click="handleVote('Option B', $event)"
           :disabled="isSubmitting || hasVoted"
           :class="[
-            'mode-card is-volt min-h-[180px] sm:min-h-[220px]',
-            { 'is-active': myVote === 'Option B' },
-            { 'opacity-50 cursor-not-allowed': hasVoted && myVote !== 'Option B' }
+            'vote-option is-volt wyr-option',
+            { 'is-selected': myVote === 'Option B' },
+            { 'is-dimmed': hasVoted && myVote !== 'Option B' }
           ]"
         >
-          <span class="mode-card-title">Option B</span>
-          <p class="text-sm sm:text-base font-medium text-center leading-relaxed">
+          <span class="wyr-tag bg-volt text-ink">B</span>
+          <Icon v-if="myVote === 'Option B'" icon="mdi:check-circle" class="absolute top-4 right-4 w-6 h-6 text-volt" />
+          <p class="font-display text-xl sm:text-2xl font-extrabold text-paper text-center leading-snug break-words px-2">
             {{ parsedOptions.optionB }}
           </p>
-          <Icon icon="mdi:check-circle" class="mode-card-check" />
         </button>
       </div>
 
       <!-- Already Voted -->
-      <div v-if="hasVoted" class="bg-volt/10 border-2 border-volt/40 rounded-lg p-4 sm:p-6 text-center">
-        <Icon icon="mdi:check-circle" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 text-volt" />
-        <p class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide">You've voted! Waiting for others...</p>
+      <div v-if="hasVoted" class="glass rounded-3xl p-4 sm:p-5 flex items-center justify-center gap-3 text-center">
+        <span class="grid place-items-center w-9 h-9 rounded-full bg-hot shrink-0">
+          <Icon icon="mdi:check-bold" class="w-5 h-5 text-white" />
+        </span>
+        <p class="text-base sm:text-lg font-display font-extrabold">Vote locked in <span class="text-paper/50 font-semibold">· waiting for others…</span></p>
       </div>
 
       <!-- Live Vote Count - Real-time Animation -->
-      <div v-if="votes.length > 0" class="card-poster p-4">
-        <h3 class="font-display uppercase tracking-wide text-sm text-paper/70 mb-3">Live Results</h3>
-        <div class="space-y-3">
+      <div v-if="votes.length > 0" class="card-poster p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 class="eyebrow">Live results</h3>
+          <span class="text-xs font-semibold text-paper/55 tabular-nums">
+            <span class="font-display font-extrabold text-paper">{{ votes.length }} / {{ roomState.players.length }}</span> voted
+          </span>
+        </div>
+        <div class="space-y-4">
           <!-- Option A -->
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-medium">Option A:</span>
-              <span class="text-hot font-bold">{{ optionACount }} votes ({{ optionAPercentage }}%)</span>
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <span class="flex items-center gap-2 text-sm font-semibold">
+                <span class="wyr-tag-sm bg-hot text-white">A</span>
+                Option A
+              </span>
+              <span class="flex items-baseline gap-1.5 shrink-0">
+                <span class="text-lg font-display font-extrabold text-hot tabular-nums">{{ optionAPercentage }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ optionACount }} {{ optionACount === 1 ? 'vote' : 'votes' }}</span>
+              </span>
             </div>
-            <div class="w-full bg-white/10 rounded-full h-3 sm:h-4 overflow-hidden">
+            <div class="w-full bg-white/10 rounded-full h-2.5 sm:h-3 overflow-hidden">
               <div
-                class="bg-hot h-3 sm:h-4 rounded-full transition-all duration-500 ease-out"
+                class="bg-hot h-full rounded-full transition-[width] duration-500 ease-out"
                 :style="{ width: optionAPercentage + '%' }"
               ></div>
             </div>
             <!-- Public: Show who picked -->
-            <div v-if="roomState.answerVisibility === 'public' && optionAVotes.length > 0" class="mt-2 space-y-1">
-              <div
+            <div v-if="roomState.answerVisibility === 'public' && optionAVotes.length > 0" class="mt-2.5 flex flex-wrap gap-2">
+              <span
                 v-for="vote in optionAVotes"
                 :key="vote.socketId || Math.random()"
-                class="text-sm text-paper/70"
+                class="name-chip"
               >
-                {{ vote.nickname || 'Player' }}
-              </div>
+                <span class="avatar w-6 h-6 text-[10px]">{{ (vote.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ vote.nickname || 'Player' }}</span>
+              </span>
             </div>
           </div>
 
           <!-- Option B -->
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-medium">Option B:</span>
-              <span class="text-volt font-bold">{{ optionBCount }} votes ({{ optionBPercentage }}%)</span>
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <span class="flex items-center gap-2 text-sm font-semibold">
+                <span class="wyr-tag-sm bg-volt text-ink">B</span>
+                Option B
+              </span>
+              <span class="flex items-baseline gap-1.5 shrink-0">
+                <span class="text-lg font-display font-extrabold text-volt tabular-nums">{{ optionBPercentage }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ optionBCount }} {{ optionBCount === 1 ? 'vote' : 'votes' }}</span>
+              </span>
             </div>
-            <div class="w-full bg-white/10 rounded-full h-3 sm:h-4 overflow-hidden">
+            <div class="w-full bg-white/10 rounded-full h-2.5 sm:h-3 overflow-hidden">
               <div
-                class="bg-volt h-3 sm:h-4 rounded-full transition-all duration-500 ease-out"
+                class="bg-volt h-full rounded-full transition-[width] duration-500 ease-out"
                 :style="{ width: optionBPercentage + '%' }"
               ></div>
             </div>
             <!-- Public: Show who picked -->
-            <div v-if="roomState.answerVisibility === 'public' && optionBVotes.length > 0" class="mt-2 space-y-1">
-              <div
+            <div v-if="roomState.answerVisibility === 'public' && optionBVotes.length > 0" class="mt-2.5 flex flex-wrap gap-2">
+              <span
                 v-for="vote in optionBVotes"
                 :key="vote.socketId || Math.random()"
-                class="text-sm text-paper/70"
+                class="name-chip"
               >
-                {{ vote.nickname || 'Player' }}
-              </div>
+                <span class="avatar is-volt w-6 h-6 text-[10px]">{{ (vote.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ vote.nickname || 'Player' }}</span>
+              </span>
             </div>
-          </div>
-
-          <div class="text-sm text-paper/50 text-center">
-            {{ votes.length }} / {{ roomState.players.length }} players voted
           </div>
         </div>
       </div>
 
       <!-- Host: Skip Question Button -->
-      <div v-if="isHost" class="card-poster p-4">
+      <div v-if="isHost">
         <button
           @click="handleSkip"
           :disabled="isLoading"
-          class="w-full bg-card border border-white/10 hover:border-volt/50 text-paper px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-secondary"
         >
-          <Icon icon="mdi:skip-next" class="w-5 h-5" />
-          Skip Question
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:skip-next'" class="w-5 h-5 text-volt" />
+          Skip question
         </button>
       </div>
     </div>
 
     <!-- Results Phase -->
     <div v-else-if="roomState.gamePhase === 'results'" class="space-y-4 sm:space-y-6">
-      <div class="card-poster p-6 sm:p-8">
-        <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide mb-4 text-center">Results</h2>
+      <div class="card-poster p-5 sm:p-8">
+        <div class="text-center mb-5 sm:mb-7">
+          <div class="eyebrow justify-center mb-2">The room decided</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">Results</h2>
+        </div>
 
         <div class="space-y-3 sm:space-y-4">
           <!-- Option A -->
-          <div class="bg-hot/10 border-2 border-hot/40 rounded-lg p-4">
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-display font-bold uppercase tracking-wide">Option A</span>
-              <span class="text-2xl font-display font-bold text-hot">{{ optionACount }} ({{ optionAPercentage }}%)</span>
+          <div
+            class="rounded-3xl p-4 sm:p-5 border transition-colors"
+            :class="optionACount >= optionBCount && optionACount > 0 ? 'bg-hot/10 border-hot/50' : 'bg-white/5 border-white/10'"
+          >
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="wyr-tag !static shrink-0 bg-hot text-white">A</span>
+                <p class="font-display font-bold text-base sm:text-lg leading-snug break-words min-w-0">{{ parsedOptions?.optionA || 'Option A' }}</p>
+              </div>
+              <span class="text-right shrink-0">
+                <span class="block text-3xl sm:text-4xl font-display font-extrabold text-hot leading-none tabular-nums">{{ optionAPercentage }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ optionACount }} {{ optionACount === 1 ? 'vote' : 'votes' }}</span>
+              </span>
             </div>
-            <div class="w-full bg-white/10 rounded-full h-3 sm:h-4 mb-2">
-              <div class="bg-hot h-3 sm:h-4 rounded-full" :style="{ width: optionAPercentage + '%' }"></div>
+            <div class="w-full bg-white/10 rounded-full h-2.5 sm:h-3 overflow-hidden">
+              <div class="bg-hot h-full rounded-full transition-[width] duration-700" :style="{ width: optionAPercentage + '%' }"></div>
             </div>
             <!-- Public: Show who picked -->
-            <div v-if="roomState.answerVisibility === 'public' && optionAVotes.length > 0" class="mt-2 space-y-1">
-              <div
+            <div v-if="roomState.answerVisibility === 'public' && optionAVotes.length > 0" class="mt-3 flex flex-wrap gap-2">
+              <span
                 v-for="vote in optionAVotes"
                 :key="vote.socketId || Math.random()"
-                class="text-sm text-paper/70"
+                class="name-chip"
               >
-                {{ vote.nickname || 'Player' }}
-              </div>
+                <span class="avatar w-6 h-6 text-[10px]">{{ (vote.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ vote.nickname || 'Player' }}</span>
+              </span>
             </div>
           </div>
 
           <!-- Option B -->
-          <div class="bg-volt/10 border-2 border-volt/40 rounded-lg p-4">
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-display font-bold uppercase tracking-wide">Option B</span>
-              <span class="text-2xl font-display font-bold text-volt">{{ optionBCount }} ({{ optionBPercentage }}%)</span>
+          <div
+            class="rounded-3xl p-4 sm:p-5 border transition-colors"
+            :class="optionBCount >= optionACount && optionBCount > 0 ? 'bg-volt/10 border-volt/50' : 'bg-white/5 border-white/10'"
+          >
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="wyr-tag !static shrink-0 bg-volt text-ink">B</span>
+                <p class="font-display font-bold text-base sm:text-lg leading-snug break-words min-w-0">{{ parsedOptions?.optionB || 'Option B' }}</p>
+              </div>
+              <span class="text-right shrink-0">
+                <span class="block text-3xl sm:text-4xl font-display font-extrabold text-volt leading-none tabular-nums">{{ optionBPercentage }}%</span>
+                <span class="text-xs text-paper/50 font-semibold">{{ optionBCount }} {{ optionBCount === 1 ? 'vote' : 'votes' }}</span>
+              </span>
             </div>
-            <div class="w-full bg-white/10 rounded-full h-3 sm:h-4 mb-2">
-              <div class="bg-volt h-3 sm:h-4 rounded-full" :style="{ width: optionBPercentage + '%' }"></div>
+            <div class="w-full bg-white/10 rounded-full h-2.5 sm:h-3 overflow-hidden">
+              <div class="bg-volt h-full rounded-full transition-[width] duration-700" :style="{ width: optionBPercentage + '%' }"></div>
             </div>
             <!-- Public: Show who picked -->
-            <div v-if="roomState.answerVisibility === 'public' && optionBVotes.length > 0" class="mt-2 space-y-1">
-              <div
+            <div v-if="roomState.answerVisibility === 'public' && optionBVotes.length > 0" class="mt-3 flex flex-wrap gap-2">
+              <span
                 v-for="vote in optionBVotes"
                 :key="vote.socketId || Math.random()"
-                class="text-sm text-paper/70"
+                class="name-chip"
               >
-                {{ vote.nickname || 'Player' }}
-              </div>
+                <span class="avatar is-volt w-6 h-6 text-[10px]">{{ (vote.nickname || 'Player').charAt(0).toUpperCase() }}</span>
+                <span class="truncate">{{ vote.nickname || 'Player' }}</span>
+              </span>
             </div>
           </div>
         </div>
@@ -210,10 +254,10 @@
         <button
           @click="handleNext"
           :disabled="isLoading"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
-          <Icon icon="mdi:arrow-right" class="w-5 h-5" />
-          {{ isLoading ? 'Loading...' : 'Next Question' }}
+          {{ isLoading ? 'Loading…' : 'Next question' }}
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:arrow-right'" class="w-5 h-5" />
         </button>
       </StickyActionBar>
       <WaitingForHost
@@ -226,10 +270,15 @@
 
     <!-- Game Started but No Question Yet -->
     <div v-else-if="roomState.gamePhase === 'playing' && !roomState.currentPrompt" class="space-y-4 sm:space-y-6">
-      <div class="card-poster p-8 text-center">
-        <Icon icon="mdi:thought-bubble" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 text-hot" />
-        <p class="text-lg sm:text-xl font-display font-bold uppercase tracking-wide mb-2">Game Started!</p>
-        <p class="text-paper/60 mb-6">Waiting for host to load the first question...</p>
+      <div class="card-poster p-7 sm:p-10 text-center">
+        <div class="relative mx-auto mb-5 w-16 h-16">
+          <span class="absolute inset-0 rounded-full bg-hot/30 animate-ping" />
+          <span class="relative grid place-items-center w-16 h-16 rounded-full bg-hot shadow-hard">
+            <Icon icon="mdi:scale-balance" class="w-8 h-8 text-white" />
+          </span>
+        </div>
+        <p class="text-2xl sm:text-3xl font-display font-extrabold mb-1.5">Game started</p>
+        <p class="text-paper/55 text-sm sm:text-base">Waiting for the host to load the first question…</p>
       </div>
 
       <!-- Host: Load First Question -->
@@ -237,10 +286,10 @@
         <button
           @click="handleNext"
           :disabled="isLoading"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 px-6 py-2.5 sm:py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] disabled:opacity-50 flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
-          <Icon icon="mdi:arrow-right" class="w-5 h-5" />
-          {{ isLoading ? 'Loading...' : 'Load First Question' }}
+          {{ isLoading ? 'Loading…' : 'Load first question' }}
+          <Icon :icon="isLoading ? 'svg-spinners:180-ring' : 'mdi:arrow-right'" class="w-5 h-5" />
         </button>
       </StickyActionBar>
     </div>
@@ -455,6 +504,108 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* Large tappable vote cards. Buttons get a GSAP punchScale on click, so the
+   hover lift uses the independent `translate` property, never `transform`. */
+.vote-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 9rem;
+  padding: 1.25rem 0.85rem;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.3s ease, translate 0.35s var(--ease-spring);
+}
+.vote-option:not(:disabled):hover {
+  translate: 0 -3px;
+  border-color: rgba(255, 45, 111, 0.55);
+  background: rgba(255, 45, 111, 0.08);
+}
+.vote-option.is-volt:not(:disabled):hover {
+  border-color: rgba(255, 181, 71, 0.6);
+  background: rgba(255, 181, 71, 0.08);
+}
+.vote-option.is-selected {
+  border-color: var(--color-hot);
+  background: rgba(255, 45, 111, 0.1);
+  box-shadow: var(--glow-hot);
+}
+.vote-option:disabled:not(.is-selected) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vote-option-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+}
+.name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgba(247, 243, 255, 0.88);
+}
+
+.vote-option.is-volt.is-selected {
+  border-color: var(--color-volt);
+  background: rgba(255, 181, 71, 0.1);
+  box-shadow: var(--glow-volt);
+}
+.vote-option.is-dimmed {
+  opacity: 0.45;
+}
+.wyr-option {
+  min-height: 170px;
+  padding: 2.5rem 1.25rem 1.75rem;
+}
+@media (min-width: 640px) {
+  .wyr-option {
+    min-height: 220px;
+  }
+}
+.wyr-tag {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.wyr-tag-sm {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.7rem;
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s;
