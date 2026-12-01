@@ -20,15 +20,15 @@
   position: sticky;
   bottom: 0;
   z-index: 20;
-  margin-top: 1.25rem;
-  padding-top: 1.5rem;
-  background: linear-gradient(to bottom, transparent, var(--color-ink) 40%);
+  margin-top: 1.5rem;
+  padding-top: 2rem;
+  background: linear-gradient(to bottom, rgba(7, 6, 12, 0), rgba(7, 6, 12, 0.82) 45%, rgba(7, 6, 12, 0.95));
   pointer-events: none;
 }
 .sticky-action-bar-inner {
   display: flex;
   gap: 0.75rem;
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(0.9rem, env(safe-area-inset-bottom, 0px));
   pointer-events: auto;
 }
 </style>
