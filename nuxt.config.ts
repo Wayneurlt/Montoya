@@ -22,6 +22,8 @@ export default defineNuxtConfig({
     families: [
       { name: "Bricolage Grotesque", provider: "google", weights: [400, 500, 600, 700, 800] },
       { name: "Plus Jakarta Sans", provider: "google", weights: [400, 500, 600, 700, 800] },
+      // Editorial italic accent for single hero words.
+      { name: "Instrument Serif", provider: "google", weights: [400], styles: ["normal", "italic"] },
     ],
   },
   icon: {
