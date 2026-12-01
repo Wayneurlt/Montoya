@@ -132,14 +132,12 @@
             </div>
           </div>
 
-          <p class="deck-hint intro-fade" aria-live="polite">
+          <p class="deck-caption intro-fade" aria-live="polite">
             <em>{{ heroCard.game }}</em>
-            <span class="deck-hint-sep" aria-hidden="true">·</span>
-            <span aria-hidden="true">{{ hasFinePointer ? 'drag, tap or pick a card' : 'swipe, tap or pick a card' }}</span>
+            <NuxtLink :to="`/setup?game=${heroCard.slug}`" class="deck-play" :aria-label="`Play ${heroCard.game}`">
+              Play it <span aria-hidden="true">→</span>
+            </NuxtLink>
           </p>
-          <NuxtLink :to="`/setup?game=${heroCard.slug}`" class="deck-play intro-fade">
-            Play {{ heroCard.game }} <span aria-hidden="true">→</span>
-          </NuxtLink>
         </div>
       </div>
     </section>
@@ -479,7 +477,6 @@ const slotClass = (cardIndex) => {
   return slot < 3 ? [`slot-${slot}`, { "is-top": slot === 0 }] : ["slot-hidden"];
 };
 const heroHover = ref(false);
-const hasFinePointer = ref(true);
 const deckRef = ref(null);
 const cardEl = (cardIndex) => deckRef.value?.querySelector(`[data-card="${cardIndex}"]`);
 
@@ -546,6 +543,7 @@ async function enableShakeFromTap() {
   }
 }
 function onDiceTap() {
+  markTouched();
   enableShakeFromTap();
   rollHeroDice();
 }
@@ -633,6 +631,23 @@ let heroTimer = null;
 
 let throwing = false;
 let drag = null;
+let touchedDeck = false; // once someone has played with the deck, stop hinting
+let nudgeTimer = null;
+
+/** The top card slides out a little and springs back: "go on, deal me". */
+function nudgeDeck() {
+  if (touchedDeck || throwing || drag || reduceMotionNow() || !heroInView || document.hidden) return;
+  const el = cardEl(deckOrder.value[0]);
+  if (!el) return;
+  gsap
+    .timeline()
+    .to(el, { x: 54, y: -10, rotation: 6, duration: 0.42, ease: "power2.out" })
+    .to(el, { x: 0, y: 0, rotation: 0, duration: 0.9, ease: "elastic.out(1, 0.45)" });
+}
+function markTouched() {
+  touchedDeck = true;
+  clearTimeout(nudgeTimer);
+}
 const reduceMotionNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Throw the top card off the deck in direction (dx, dy); it goes to the bottom and the next card rises. */
@@ -676,6 +691,7 @@ function bringToFront(cardIndex) {
 }
 
 function onCardDown(e, cardIndex) {
+  markTouched();
   if (throwing || e.button > 0 || slotOf(cardIndex) !== 0) return;
   drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, dy: 0 };
   e.currentTarget.setPointerCapture(e.pointerId);
@@ -743,7 +759,12 @@ function runIntro(reduceMotion) {
     .fromTo(lines, { yPercent: 105, opacity: 1 }, { yPercent: 0, duration: 1.1, stagger: 0.1 }, 0.1)
     .fromTo(card, { y: 120, rotation: 14, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: "power4.out" }, 0.35)
     .fromTo(fades, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.07 }, 0.55)
-    .add(() => scheduleDeal(), 1.2);
+    .add(() => scheduleDeal(), 1.2)
+    // Show it's a real deck: nudge once after the intro, and once more if nobody has tried it.
+    .add(() => {
+      nudgeDeck();
+      nudgeTimer = setTimeout(nudgeDeck, 4500);
+    }, 1.9);
 }
 
 const speed = { value: 1 };
@@ -790,7 +811,6 @@ function startScrollEffects() {
 }
 onMounted(() => {
   isIOS.value = /iphone|ipad|ipod/i.test(navigator.userAgent) && !("MSStream" in window);
-  hasFinePointer.value = window.matchMedia("(pointer: fine)").matches;
   // Shake-to-roll on phones. Android allows it straight away; iOS asks on the first dice tap.
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   canShake.value = coarse && "DeviceMotionEvent" in window;
@@ -816,6 +836,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(heroTimer);
+  clearTimeout(nudgeTimer);
   window.removeEventListener("devicemotion", onMotion);
   ctx?.revert();
 });
@@ -994,6 +1015,37 @@ onBeforeUnmount(() => {
 @media (min-width: 640px) {
   .deck { width: min(66vw, 340px); }
 }
+/* Where the deck meets the table. */
+.deck::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 6%;
+  right: 6%;
+  bottom: -7%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+/* A glint of light runs across each card as it lands on top, like glossy card stock. */
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.32) 50%, transparent 62%);
+  translate: -110% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper.slot-0::after { animation: card-glint 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s 1 both; }
+}
+@keyframes card-glint {
+  from { translate: -110% 0; }
+  to { translate: 110% 0; }
+}
 
 /* Coloured light spilling from the top card onto the table. */
 .deck-light {
@@ -1073,18 +1125,11 @@ onBeforeUnmount(() => {
 .table-dice {
   position: relative;
   z-index: 4;
-  margin-top: 2.4rem;
+  margin-top: 2.2rem;
   max-width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.55rem 1rem 0.55rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(14, 12, 20, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+  gap: 1rem;
 }
 .table-dice-pair {
   display: flex;
@@ -1116,7 +1161,6 @@ onBeforeUnmount(() => {
 }
 
 .deck-play {
-  margin-top: 0.6rem;
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--color-paper);
@@ -1259,24 +1303,16 @@ onBeforeUnmount(() => {
   letter-spacing: 0.06em;
   opacity: 1;
 }
-.deck-hint {
-  margin-top: 1.2rem;
+.deck-caption {
+  margin-top: 1.4rem;
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  color: rgba(247, 243, 255, 0.45);
+  gap: 0.9rem;
 }
-.deck-hint-count {
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.68rem;
-}
-.deck-hint em {
+.deck-caption em {
   font-family: "Instrument Serif", Georgia, serif;
-  font-size: 1.2rem;
-  color: rgba(247, 243, 255, 0.85);
+  font-size: 1.35rem;
+  color: var(--color-paper);
 }
 
 /* ---------- marquee ---------- */
