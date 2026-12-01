@@ -8,21 +8,26 @@
     <!-- Rules Modal -->
     <div
       v-if="showRules"
-      class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-ink/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div class="card-poster p-6 max-w-md w-full">
-        <h2 class="font-display text-3xl font-bold uppercase mb-4 text-center text-paper">
-          Dice <span class="text-hot">of</span> Desire
-        </h2>
-        <div class="text-center mb-6 text-paper/70 text-sm font-medium">
-          Roll for intimate commands and escalating challenges
+      <div class="card-poster p-5 sm:p-7 max-w-md w-full my-auto">
+        <div class="text-center">
+          <p class="eyebrow mb-3">House rules</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold leading-[1] mb-3 text-paper">
+            Dice <span class="text-gradient">of</span> Desire
+          </h2>
+          <p class="mb-6 text-paper/55 text-sm">
+            Roll for intimate commands and escalating challenges.
+          </p>
         </div>
 
-        <div class="space-y-4 mb-6">
-          <div class="bg-card border border-white/10 p-4 rounded-md">
-            <h3 class="font-display uppercase tracking-wide font-bold text-base mb-2 flex items-center gap-2">
-              <Icon icon="mdi:account-group" class="w-5 h-5 text-hot" />
-              <span>Game Modes</span>
+        <div class="space-y-3 mb-6">
+          <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+            <h3 class="font-display font-extrabold text-base mb-2 flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-hot/15 grid place-items-center shrink-0">
+                <Icon icon="mdi:account-group" class="w-4.5 h-4.5 text-hot" />
+              </span>
+              <span>Game modes</span>
             </h3>
             <ul class="list-disc pl-5 space-y-1 text-sm text-paper/80">
               <li>
@@ -36,10 +41,12 @@
             </ul>
           </div>
 
-          <div class="bg-card border border-white/10 p-4 rounded-md">
-            <h3 class="font-display uppercase tracking-wide font-bold text-base mb-2 flex items-center gap-2">
-              <Icon icon="mdi:dice-multiple" class="w-5 h-5 text-volt" />
-              <span>Special Rolls</span>
+          <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+            <h3 class="font-display font-extrabold text-base mb-2 flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-volt/15 grid place-items-center shrink-0">
+                <Icon icon="mdi:dice-multiple" class="w-4.5 h-4.5 text-volt" />
+              </span>
+              <span>Special rolls</span>
             </h3>
             <ul class="list-disc pl-5 space-y-1 text-sm text-paper/80">
               <li>
@@ -64,10 +71,10 @@
 
         <button
           @click="startGame"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 py-3 rounded-lg font-display font-bold uppercase tracking-wide transition-[filter] flex items-center justify-center gap-2"
+          class="btn btn-primary"
         >
           <Icon icon="mdi:dice" class="w-5 h-5" />
-          Start Game
+          Start game
         </button>
       </div>
     </div>
@@ -75,26 +82,26 @@
     <!-- Game Board -->
     <div v-else class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10">
       <!-- Header with Home Button & Game Mode -->
-      <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
-        <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:home" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Home</span>
+      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-5 sm:mb-6">
+        <div class="flex gap-2 min-w-0">
+          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
+            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
+            <span>Back</span>
           </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="bg-card border border-white/10 hover:border-hot/50 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md transition-colors flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center sm:justify-start">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4 sm:w-5 sm:h-5" />
-            <span class="font-medium">Back</span>
+          <NuxtLink to="/" class="nav-chip" aria-label="Home">
+            <Icon icon="mdi:home" class="w-4 h-4" />
+            <span class="hidden sm:inline">Home</span>
           </NuxtLink>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+        <div class="flex items-center gap-1.5 shrink-0">
           <span
-            class="text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border font-display uppercase tracking-wide flex items-center gap-1.5 sm:gap-2"
-            :class="gameMode === 'free-for-all' ? 'bg-hot/15 text-hot border-hot/30' : 'bg-volt/15 text-volt border-volt/30'"
+            class="badge-stamp text-[10px] px-3 py-1.5 border"
+            :class="gameMode === 'free-for-all' ? 'border-hot/40 text-hot bg-hot/10' : 'border-volt/40 text-volt bg-volt/10'"
           >
             <Icon
               :icon="gameMode === 'free-for-all' ? 'mdi:account-group' : 'mdi:heart'"
-              class="w-4 h-4 sm:w-5 sm:h-5"
+              class="w-3.5 h-3.5"
             />
             <span class="hidden sm:inline">{{
               gameMode === "free-for-all" ? "Free-for-All" : "Paired"
@@ -103,98 +110,84 @@
               gameMode === "free-for-all" ? "FFA" : "Paired"
             }}</span>
           </span>
-          <span class="badge-stamp px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm bg-hot text-paper">Lv {{ gameLevel }}</span>
+          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot text-white">Lv {{ gameLevel }}</span>
         </div>
       </div>
 
       <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-3 sm:mb-4 md:mb-6">
-        <h1 class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold uppercase mb-1 sm:mb-2 px-2 text-paper">
-          Dice <span class="text-hot">of</span> Desire
+      <div ref="titleBlockRef" class="text-center mb-5 sm:mb-7">
+        <p class="eyebrow mb-3">Pass &amp; play</p>
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 px-2 text-paper">
+          Dice <span class="text-gradient">of</span> Desire
         </h1>
-        <p class="text-paper/60 text-[10px] sm:text-xs md:text-sm font-medium px-2">Roll for intimate commands!</p>
+        <p class="text-paper/55 text-sm sm:text-base px-2">Roll for intimate commands.</p>
       </div>
 
       <!-- Player Status -->
-      <div ref="turnBlockRef" class="card-poster flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0 mb-3 sm:mb-4 md:mb-6 p-3 sm:p-4 md:p-5">
-        <div class="w-full sm:w-auto">
-          <h3 class="text-xs font-display uppercase tracking-wider text-paper/50 mb-1">Current Roller</h3>
-          <p class="text-xl sm:text-2xl font-bold font-display uppercase flex items-center gap-2">
-            <span class="truncate">{{ currentPlayer.name }}</span>
-            <span class="text-2xl sm:text-3xl text-hot flex-shrink-0">{{
-              currentPlayer.gender === "male" ? "♂" : "♀"
-            }}</span>
-          </p>
+      <div ref="turnBlockRef" class="card-poster overflow-hidden grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-5">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="avatar w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
+            {{ currentPlayer.name?.charAt(0)?.toUpperCase() }}
+          </div>
+          <div class="min-w-0">
+            <h3 class="eyebrow !text-[10px] before:!hidden">Rolling</h3>
+            <p class="text-lg sm:text-3xl font-extrabold font-display flex items-center gap-1.5 min-w-0 leading-tight">
+              <span class="truncate">{{ currentPlayer.name }}</span>
+              <span class="text-xl sm:text-2xl text-hot flex-shrink-0">{{
+                currentPlayer.gender === "male" ? "♂" : "♀"
+              }}</span>
+            </p>
+          </div>
         </div>
-        <div class="text-left sm:text-right w-full sm:w-auto">
-          <h3 class="text-xs font-display uppercase tracking-wider text-paper/50 mb-1">Target</h3>
-          <p class="text-xl sm:text-2xl font-bold font-display uppercase flex items-center sm:justify-end gap-2">
-            <span class="text-2xl sm:text-3xl text-volt flex-shrink-0">{{
-              targetPlayer.gender === "male" ? "♂" : "♀"
-            }}</span>
-            <span class="truncate">{{ targetPlayer.name }}</span>
-          </p>
+        <Icon icon="mdi:arrow-right" class="w-5 h-5 text-paper/30" />
+        <div class="flex items-center justify-end gap-2.5 sm:gap-3 min-w-0 text-right">
+          <div class="min-w-0">
+            <h3 class="eyebrow !text-[10px] before:!hidden">Target</h3>
+            <p class="text-lg sm:text-3xl font-extrabold font-display flex items-center justify-end gap-1.5 min-w-0 leading-tight">
+              <span class="text-xl sm:text-2xl text-volt flex-shrink-0">{{
+                targetPlayer.gender === "male" ? "♂" : "♀"
+              }}</span>
+              <span class="truncate">{{ targetPlayer.name }}</span>
+            </p>
+          </div>
+          <div class="avatar is-volt w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
+            {{ targetPlayer.name?.charAt(0)?.toUpperCase() }}
+          </div>
         </div>
       </div>
 
       <!-- Dice Area -->
       <div
         ref="diceAreaRef"
-        class="card-poster p-3 sm:p-4 md:p-6 lg:p-8 mb-3 sm:mb-4 md:mb-6"
+        class="card-poster p-4 sm:p-6 lg:p-8 mb-4 sm:mb-6"
       >
-        <div class="flex justify-center gap-3 sm:gap-4 md:gap-6 lg:gap-8 mb-4 sm:mb-5 md:mb-6">
-          <!-- Body Part Die -->
-          <div
+        <div class="flex justify-center items-end gap-8 sm:gap-14 mb-6 sm:mb-8 pt-6">
+          <RollingDie
             ref="bodyDieRef"
-            @click="handleRollDice($event)"
-            class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 bg-hot text-paper rounded-lg shadow-hard flex flex-col justify-center items-center cursor-pointer transition-transform hover:brightness-110"
-            :class="{
-              'ring-2 ring-paper': !isRolling && currentRoll.body === 'Your Choice',
-            }"
-          >
-            <div v-if="!isRolling" class="text-center px-1 sm:px-2">
-              <p class="text-[10px] sm:text-xs md:text-sm font-display uppercase tracking-wide mb-0.5 sm:mb-1 opacity-80">Body Part</p>
-              <p class="text-xs sm:text-sm md:text-base lg:text-lg font-display font-bold leading-tight">
-                {{ currentRoll.body || "?" }}
-              </p>
-            </div>
-            <div v-else class="text-center px-1 sm:px-2">
-              <p class="text-[10px] sm:text-xs md:text-sm font-display uppercase tracking-wide mb-0.5 sm:mb-1 opacity-80">Body Part</p>
-              <p class="text-xs sm:text-sm md:text-base lg:text-lg font-display font-bold leading-tight blur-[0.5px] opacity-80">
-                {{ rollingBody }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Action Die -->
-          <div
+            :faces="BODY_PARTS"
+            :value="currentRoll.body"
+            label="Body part"
+            tone="hot"
+            from="left"
+            :highlight="currentRoll.body === YOUR_CHOICE"
+            @tap="handleRollDice"
+          />
+          <RollingDie
             ref="actionDieRef"
-            @click="handleRollDice($event)"
-            class="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 bg-volt text-ink rounded-lg shadow-hard flex flex-col justify-center items-center cursor-pointer transition-transform hover:brightness-110"
-            :class="{
-              'ring-2 ring-paper': !isRolling && currentRoll.action === 'Your Choice',
-            }"
-          >
-            <div v-if="!isRolling" class="text-center px-1 sm:px-2">
-              <p class="text-[10px] sm:text-xs md:text-sm font-display uppercase tracking-wide mb-0.5 sm:mb-1 opacity-80">Action</p>
-              <p class="text-xs sm:text-sm md:text-base lg:text-lg font-display font-bold leading-tight">
-                {{ currentRoll.action || "?" }}
-              </p>
-            </div>
-            <div v-else class="text-center px-1 sm:px-2">
-              <p class="text-[10px] sm:text-xs md:text-sm font-display uppercase tracking-wide mb-0.5 sm:mb-1 opacity-80">Action</p>
-              <p class="text-xs sm:text-sm md:text-base lg:text-lg font-display font-bold leading-tight blur-[0.5px] opacity-80">
-                {{ rollingAction }}
-              </p>
-            </div>
-          </div>
+            :faces="ACTIONS"
+            :value="currentRoll.action"
+            label="Action"
+            tone="volt"
+            from="right"
+            :highlight="currentRoll.action === YOUR_CHOICE"
+            @tap="handleRollDice"
+          />
         </div>
-
         <button
           ref="rollButtonRef"
           @click="handleRollDice($event)"
           :disabled="isRolling || isTimerRunning"
-          class="w-full bg-hot text-paper shadow-hard hover:brightness-110 py-3 sm:py-4 md:py-5 rounded-lg font-display font-bold uppercase tracking-wide text-base sm:text-lg md:text-xl transition-[filter] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 sm:gap-3"
+          class="btn btn-primary sm:text-lg"
         >
           <Icon
             v-if="isRolling"
@@ -202,7 +195,7 @@
             class="w-6 h-6"
           />
           <Icon v-else icon="mdi:dice" class="w-6 h-6" />
-          {{ isRolling ? "Rolling..." : "Roll Dice" }}
+          {{ isRolling ? "Rolling..." : "Roll the dice" }}
         </button>
       </div>
 
@@ -210,23 +203,23 @@
       <div
         v-if="currentResult"
         ref="resultPanelRef"
-        class="card-face is-volt p-3 sm:p-4 md:p-6 mb-3 sm:mb-4 md:mb-6"
+        class="card-face is-volt p-4 sm:p-6 pt-10 sm:pt-10 mb-4 sm:mb-6"
       >
         <div class="card-index card-index-tl text-volt"><Icon icon="mdi:dice-multiple" class="w-3.5 h-3.5" />R</div>
         <div class="card-index card-index-br text-volt"><Icon icon="mdi:dice-multiple" class="w-3.5 h-3.5" />R</div>
 
         <h3
-          class="font-display text-base sm:text-lg md:text-xl lg:text-2xl font-bold uppercase tracking-wide mb-2 sm:mb-3 md:mb-4 text-center flex items-center justify-center gap-1.5 sm:gap-2 md:gap-3"
+          class="font-display text-xl sm:text-2xl font-extrabold mb-3 sm:mb-4 text-center flex items-center justify-center gap-2"
         >
-          <Icon icon="mdi:fire" class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-7 text-hot" />
-          <span class="text-paper">Your Command</span>
-          <Icon icon="mdi:fire" class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-7 text-hot" />
+          <Icon icon="mdi:fire" class="w-5 h-5 sm:w-6 sm:h-6 text-hot" />
+          <span class="text-paper">Your <span class="text-gradient">command</span></span>
+          <Icon icon="mdi:fire" class="w-5 h-5 sm:w-6 sm:h-6 text-hot" />
         </h3>
         <div
-          class="bg-white/5 border border-white/10 rounded-md p-3 sm:p-4 md:p-6 mb-3 sm:mb-4 md:mb-6"
+          class="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-5 mb-4 sm:mb-6 text-center"
         >
           <div class="flex items-center justify-center gap-3 sm:gap-4">
-            <p ref="resultTextRef" class="font-display text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-center leading-relaxed px-2 text-paper flex-1 min-w-0">{{ currentResult }}</p>
+            <p ref="resultTextRef" class="font-display text-lg sm:text-2xl lg:text-3xl font-extrabold text-center leading-snug px-1 sm:px-2 text-paper flex-1 min-w-0 break-words">{{ currentResult }}</p>
 
             <!-- Hesitation timer: kept small and beside the result text so it no longer pushes Completed/Failed down the card -->
             <div ref="timerWrapRef" class="relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex-shrink-0">
@@ -240,7 +233,7 @@
                 <path
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                   fill="none"
-                  :stroke="secondsLeft <= 5 ? '#c8253f' : '#d4af6a'"
+                  :stroke="secondsLeft <= 5 ? '#ff5c6c' : '#ffb547'"
                   stroke-width="3"
                   stroke-linecap="round"
                   :stroke-dasharray="`${timerPercent}, 100`"
@@ -248,8 +241,8 @@
               </svg>
               <span
                 ref="secondsTextRef"
-                class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 font-display font-bold text-[10px] sm:text-xs tabular-nums"
-                :class="secondsLeft <= 5 ? 'text-hot' : 'text-paper'"
+                class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 font-display font-extrabold text-[10px] sm:text-xs tabular-nums"
+                :class="secondsLeft <= 5 ? 'text-wine' : 'text-paper'"
               >
                 {{ secondsLeft }}s
               </span>
@@ -257,7 +250,7 @@
           </div>
           <p
             v-if="specialEffect"
-            class="text-center mt-4 font-display font-bold uppercase tracking-wide text-sm inline-flex items-center justify-center gap-2 bg-volt text-ink rounded-full px-6 py-3 mx-auto"
+            class="badge-stamp mt-4 text-[11px] sm:text-xs bg-volt text-ink px-5 py-2.5 mx-auto max-w-full"
           >
             <Icon :icon="specialEffectIcon" class="w-5 h-5" />
             {{ specialEffect }}
@@ -266,17 +259,17 @@
 
         <!-- Primary action: now directly after the result text/pill instead of below the timer graphic; sticky so it stays reachable regardless of card height -->
         <StickyActionBar>
-          <div class="flex gap-2 sm:gap-3 md:gap-4 justify-center w-full">
+          <div class="flex gap-2 sm:gap-3 justify-center w-full">
             <button
               @click="handleCompleteAction($event)"
-              class="bg-volt text-ink shadow-hard-sm hover:brightness-110 px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 rounded-lg font-display font-bold uppercase tracking-wide flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base transition-[filter]"
+              class="btn btn-primary is-volt flex-1 !px-4"
             >
               <Icon icon="mdi:check-bold" class="w-4 h-4 sm:w-5 sm:h-5" />
               Completed
             </button>
             <button
               @click="handleFailAction($event)"
-              class="bg-hot text-paper shadow-hard-sm hover:brightness-110 px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 rounded-lg font-display font-bold uppercase tracking-wide flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base transition-[filter]"
+              class="btn btn-primary flex-1 !px-4"
             >
               <Icon icon="mdi:close-thick" class="w-4 h-4 sm:w-5 sm:h-5" />
               Failed
@@ -286,16 +279,16 @@
       </div>
 
       <!-- History: collapsed by default so it doesn't eat gameplay space -->
-      <div class="card-poster overflow-hidden">
+      <div class="card-poster overflow-hidden" data-aos="fade-up">
         <button
           type="button"
           @click="toggleLog"
-          class="w-full flex items-center justify-between p-4 font-display uppercase tracking-wide text-sm text-paper/70"
+          class="w-full flex items-center justify-between p-4 text-paper/70 hover:text-paper transition-colors"
         >
-          <span class="flex items-center gap-2">
-            <Icon icon="mdi:history" class="w-5 h-5" />
-            <span>Game History</span>
-            <span v-if="history.length" class="bg-white/10 text-paper/60 text-xs px-2 py-0.5 rounded-full normal-case tracking-normal font-sans font-medium">{{ history.length }}</span>
+          <span class="flex items-center gap-2.5">
+            <Icon icon="mdi:history" class="w-5 h-5 text-hot" />
+            <span class="eyebrow before:!hidden">Game history</span>
+            <span v-if="history.length" class="bg-white/10 text-paper/60 text-xs px-2 py-0.5 rounded-full font-medium">{{ history.length }}</span>
           </span>
           <Icon icon="mdi:chevron-down" class="w-5 h-5 transition-transform duration-200" :class="{ 'rotate-180': logExpanded }" />
         </button>
@@ -304,7 +297,7 @@
             <li
               v-for="(item, index) in history"
               :key="index"
-              class="pb-3 border-b border-white/10 last:border-0 group"
+              class="py-2.5 px-3 rounded-xl bg-white/[0.04] group"
             >
               <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0">
@@ -349,42 +342,13 @@ import { Icon } from "@iconify/vue";
 import gsap from "gsap";
 import { useGameStore } from "~/stores/game";
 import { navigateTo } from "#app";
+import { BODY_PARTS, ACTIONS, YOUR_CHOICE, rollDicePair, describeRoll } from "~/utils/diceOfDesire";
 import { staggerReveal, punchScale, tickPulse, shake, celebrateBurst } from "~/composables/useGameAnimations";
 // Sessionless: no server session polling
 
 const gameStore = useGameStore();
 
-// Game Configuration
-const BODY_PARTS = [
-  "Lips",
-  "Neck",
-   "Hips",
-  "Thighs",
-  "Inner Thigh",
-  "Crotch",
-  "Below Navel",
-  "Ass",
-  "Nipples",
-  "Boobs",
-  "Your Choice",
-];
-
-const ACTIONS = [
-  "Kiss",
-  "Lick",
-  "Nibble",
-  "Massage",
-  "Caress",
-  "Suck",
-  "Gentle Bite",
-  "Grab",
-  "Trace with Finger",
-  "Blow On",
-  "Kiss and Suck",
-  "Lick and Suck",
-  "Tease",
-  "Your Choice",
-];
+// Dice faces + compatibility rules live in utils/diceOfDesire.ts (shared with multiplayer).
 
 // Load game data from localStorage
 const getLocalStorage = (key, defaultValue) => {
@@ -413,9 +377,6 @@ const specialEffectIcon = ref("mdi:star");
 const gameMode = ref("free-for-all"); // 'free-for-all' or 'relationship'
 const gameLevel = ref(1);
 const currentRoll = ref({ body: "", action: "" });
-const rollingBody = ref("");
-const rollingAction = ref("");
-let rollCycleInterval = null;
 const currentResult = ref("");
 const history = ref([]);
 const logExpanded = ref(false);
@@ -490,7 +451,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearInterval(timer.value);
-  stopRollCycle();
 });
 
 // Helper Functions
@@ -533,39 +493,6 @@ const startGame = () => {
   });
 };
 
-// A short tactile "tumble" for the two dice while rolling — rocks them back
-// and forth and settles flat, standing in for a physical dice-roll motion.
-const tumbleDice = () => {
-  const targets = [bodyDieRef.value, actionDieRef.value].filter(Boolean);
-  if (!targets.length) return;
-  gsap.timeline()
-    .to(targets, { rotation: 12, scale: 1.08, duration: 0.1, ease: 'power1.out' })
-    .to(targets, { rotation: -14, duration: 0.12, ease: 'power1.inOut' })
-    .to(targets, { rotation: 10, duration: 0.12, ease: 'power1.inOut' })
-    .to(targets, { rotation: -6, duration: 0.12, ease: 'power1.inOut' })
-    .to(targets, { rotation: 0, scale: 1, duration: 0.3, ease: 'back.out(1.7)' });
-};
-
-// Slot-machine-style flicker: while rolling, rapidly swap each die's face
-// through random words so it reads as spinning rather than just waiting,
-// slowing down near the end so it feels like it's settling on a result.
-const startRollCycle = () => {
-  let tick = 0;
-  const roll = () => {
-    rollingBody.value = BODY_PARTS[Math.floor(Math.random() * BODY_PARTS.length)];
-    rollingAction.value = ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
-    tick++;
-    const delay = tick < 8 ? 70 : tick < 12 ? 130 : 200;
-    rollCycleInterval = setTimeout(roll, delay);
-  };
-  roll();
-};
-
-const stopRollCycle = () => {
-  clearTimeout(rollCycleInterval);
-  rollCycleInterval = null;
-};
-
 const rollDice = async () => {
   if (isRolling.value || isTimerRunning.value) return;
 
@@ -573,38 +500,19 @@ const rollDice = async () => {
   currentResult.value = "";
   specialEffect.value = "";
   isRolling.value = true;
-  tumbleDice();
-  startRollCycle();
 
-  // Show rolling animation for at least 1 second
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  stopRollCycle();
-
-  let validCombination = false;
-  let attempts = 0;
-  const maxAttempts = 10;
-  let bodyPart, action;
-
-  while (!validCombination && attempts < maxAttempts) {
-    attempts++;
-    const bodyIndex = Math.floor(Math.random() * BODY_PARTS.length);
-    const actionIndex = Math.floor(Math.random() * ACTIONS.length);
-    bodyPart = BODY_PARTS[bodyIndex];
-    action = ACTIONS[actionIndex];
-
-    // "Your Choice" is always valid
-    if (bodyPart === "Your Choice" || action === "Your Choice") {
-      validCombination = true;
-    } else {
-      // Validate combination based on game mode
-      validCombination = true;
-    }
+  // Decide the outcome first (always a compatible pair), then throw the dice
+  // so they physically land on it.
+  const { body: bodyPart, action, bodyIndex, actionIndex } = rollDicePair();
+  try {
+    await Promise.all([
+      bodyDieRef.value?.roll(bodyPart),
+      actionDieRef.value?.roll(action, { delay: 0.12 }),
+    ]);
+  } catch (e) {
+    console.error("Dice animation failed:", e);
   }
-
   currentRoll.value = { body: bodyPart, action: action };
-  const bodyIndex = BODY_PARTS.indexOf(bodyPart);
-  const actionIndex = ACTIONS.indexOf(action);
-
   // Check for special combinations
   let timerDuration = 30;
 
@@ -632,7 +540,7 @@ const rollDice = async () => {
 
   // Try database for DICE_OF_DESIRE as a DO card at intensity mapped from randomness (optional)
   // You can keep local logic only; leaving DB fetch out here since dice is compositional
-  currentResult.value = `${action} ${bodyPart}`;
+  currentResult.value = describeRoll(action, bodyPart);
   startTimer(timerDuration);
 
   // Add to history
@@ -655,7 +563,7 @@ const rollDice = async () => {
 
 const handleRollDice = (evt) => {
   if (isRolling.value || isTimerRunning.value) return;
-  punchScale(evt?.currentTarget);
+  if (evt?.currentTarget?.tagName === 'BUTTON') punchScale(evt.currentTarget);
   rollDice();
 };
 
@@ -728,8 +636,7 @@ const handleFailAction = (evt) => {
 };
 </script>
 
-<style scoped>
-</style>
+
 
 <style>
 @keyframes float {
@@ -745,16 +652,4 @@ const handleFailAction = (evt) => {
   animation: float 6s ease-in-out infinite;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 3px;
-}
 </style>
