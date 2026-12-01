@@ -71,7 +71,8 @@ export default defineNuxtConfig({
         { name: "theme-color", content: "#07060c" },
       ],
       link: [
-        { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+        { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { rel: "icon", type: "image/png", href: "/pwa-192x192.png", sizes: "192x192" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon-180x180.png" },
       ],
     },
