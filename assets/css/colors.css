@@ -1,330 +1,665 @@
 /*
- * Montoya design system — "Crimson Noir" direction.
- * A members-only lounge, not a party flyer: deep charcoal-black with a
- * restrained crimson/champagne-gold accent pair, soft blurred glow instead
- * of flat hard-offset "sticker" shadows, and a high-contrast modern serif
- * for anything the app wants to feel considered rather than default.
+ * Montoya design system — "Afterhours".
  *
- * These become real Tailwind utilities (bg-ink, text-hot, font-display, ...)
- * via the @theme block below — use those utilities directly in components
- * rather than reaching for var(--color-hot) unless you're outside Tailwind's
- * reach (e.g. inline styles, canvas/SVG fills).
+ * A neon-lit night out rather than a flat dark theme: a violet-black base,
+ * a hot-rose → amber gradient as the signature accent, glass surfaces with
+ * gradient hairline rings, and a characterful grotesque display face.
  *
- * Note: the `volt` token/utility name is kept for backward compatibility
- * with every existing bg-volt/text-volt/is-volt usage across the app, but
- * its role changed — it's no longer an acid-green "dare" color, it's the
- * champagne-gold secondary accent. The name is invisible to users; renaming
- * it everywhere would touch dozens of files for zero visual benefit.
+ * Token names (ink / card / hot / volt / wine / paper) are unchanged from the
+ * previous system on purpose: every screen in the app already uses them as
+ * Tailwind utilities (bg-hot, text-volt, ...), so re-skinning happens here,
+ * in one place, instead of in thirty components.
+ *
+ * Component classes live in `@layer components` so that Tailwind utilities
+ * (which sit in the later `utilities` layer) can always override them —
+ * e.g. `class="card-poster fixed"` really is fixed.
  */
 @theme {
-  --color-ink: #0a0a0d;      /* page background */
-  --color-card: #16131a;     /* card / surface, slight warm undertone */
-  --color-hot: #c8253f;      /* primary accent — Truth, primary actions (deep crimson) */
-  --color-volt: #d4af6a;     /* secondary accent — Dare/Spicy, confirm actions (champagne gold) */
-  --color-wine: #6e1b26;     /* danger / incorrect / disconnected states — distinct from primary hot */
-  --color-paper: #f2ece2;    /* text on dark surfaces (warm ivory) */
+  --color-ink: #07060c;          /* page background (violet-black) */
+  --color-card: rgb(22 19 33 / 0.78); /* surface — slightly translucent so the aurora glows through */
+  --color-card-solid: #16131f;   /* opaque surface for overlays/sheets */
+  --color-hot: #ff2d6f;          /* primary accent — neon rose */
+  --color-volt: #ffb547;         /* secondary accent — amber gold */
+  --color-iris: #8b5cf6;         /* tertiary — violet, used in gradients/glows */
+  --color-aqua: #2ee6d6;         /* sparingly — success/live indicators */
+  --color-wine: #ff5c6c;         /* danger / incorrect / disconnected (readable on dark) */
+  --color-paper: #f7f3ff;        /* primary text on dark */
 
-  --font-display: "Bodoni Moda", "Playfair Display", Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  /* Softer, friendlier radii app-wide (every rounded-md/lg/xl picks these up). */
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.75rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 :root {
-  /* Soft blurred glow shadows, colored to match the fill they sit under. */
-  --shadow-poster: 0 22px 50px -18px rgba(200, 37, 63, 0.4), 0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
-  --shadow-poster-volt: 0 22px 50px -18px rgba(212, 175, 106, 0.34), 0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
-  /* Neutral elevation shadow — use on buttons/cards where the fill itself carries the color. */
-  --shadow-hard: 0 16px 36px -14px rgba(0, 0, 0, 0.65), 0 2px 10px -2px rgba(0, 0, 0, 0.5);
-}
-.shadow-hard {
-  box-shadow: var(--shadow-hard);
-}
-.shadow-hard-sm {
-  box-shadow: 0 9px 22px -10px rgba(0, 0, 0, 0.6), 0 1px 6px -1px rgba(0, 0, 0, 0.45);
+  --grad-hot: linear-gradient(135deg, #ff4f8b 0%, #ff2d6f 45%, #e0157a 100%);
+  --grad-volt: linear-gradient(135deg, #ffd27a 0%, #ffb547 50%, #ff8a3d 100%);
+  --grad-brand: linear-gradient(115deg, #ff2d6f 0%, #ff6a5c 45%, #ffb547 100%);
+  --grad-iris: linear-gradient(135deg, #8b5cf6 0%, #ff2d6f 100%);
+  --ring-brand: linear-gradient(140deg, rgba(255, 45, 111, 0.7), rgba(139, 92, 246, 0.15) 38%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 181, 71, 0.55));
+  --ring-volt: linear-gradient(140deg, rgba(255, 181, 71, 0.75), rgba(255, 255, 255, 0.05) 45%, rgba(255, 45, 111, 0.35));
+
+  --shadow-poster: 0 30px 60px -32px rgba(0, 0, 0, 0.85), 0 18px 50px -30px rgba(255, 45, 111, 0.35);
+  --shadow-poster-volt: 0 30px 60px -32px rgba(0, 0, 0, 0.85), 0 18px 50px -30px rgba(255, 181, 71, 0.3);
+  --shadow-hard: 0 14px 34px -12px rgba(255, 45, 111, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.6);
+  --glow-hot: 0 0 0 1px rgba(255, 45, 111, 0.5), 0 10px 40px -8px rgba(255, 45, 111, 0.6);
+  --glow-volt: 0 0 0 1px rgba(255, 181, 71, 0.5), 0 10px 40px -8px rgba(255, 181, 71, 0.5);
 }
 
-/* Page background: deep charcoal with softened crimson/gold glow, a vignette
-   toward the edges, and a faint film-grain texture for cinematic depth. */
-.bg-nightlife {
-  position: relative;
-  background-color: var(--color-ink);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 18% -8%, rgba(200, 37, 63, 0.18), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 105% 105%, rgba(212, 175, 106, 0.1), transparent 62%),
-    radial-gradient(ellipse 130% 90% at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.4) 100%);
-}
-.bg-nightlife::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.05;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Page canvas                                                          */
+  /* ------------------------------------------------------------------ */
+  .bg-nightlife {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.16), transparent 65%),
+      radial-gradient(ellipse 60% 40% at 0% 100%, rgba(255, 45, 111, 0.1), transparent 70%);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Surfaces                                                             */
+  /* ------------------------------------------------------------------ */
+  .card-poster {
+    position: relative;
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0)),
+      var(--color-card);
+    border-radius: 22px;
+    box-shadow: var(--shadow-poster), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  /* gradient hairline ring, drawn with a masked pseudo-element */
+  .card-poster::before,
+  .glass-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--ring-brand);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+    opacity: 0.55;
+  }
+  .card-poster-volt {
+    box-shadow: var(--shadow-poster-volt), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  .card-poster-volt::before {
+    background: var(--ring-volt);
+  }
+
+  .glass {
+    background: rgba(22, 19, 33, 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .glass-ring {
+    position: relative;
+  }
+
+  .shadow-hard {
+    box-shadow: var(--shadow-hard);
+  }
+  .shadow-hard-sm {
+    box-shadow: 0 8px 22px -10px rgba(255, 45, 111, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Accent fills are gradients everywhere, not flat swatches. */
+  .bg-hot {
+    background-image: var(--grad-hot);
+  }
+  .bg-volt {
+    background-image: var(--grad-volt);
+  }
+  button.bg-hot,
+  a.bg-hot,
+  button.bg-volt,
+  a.bg-volt {
+    transition: translate 0.25s var(--ease-spring), scale 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease, opacity 0.2s ease;
+  }
+  button.bg-hot:not(:disabled):hover,
+  a.bg-hot:hover {
+    box-shadow: var(--glow-hot);
+    translate: 0 -1px;
+  }
+  button.bg-volt:not(:disabled):hover,
+  a.bg-volt:hover {
+    box-shadow: var(--glow-volt);
+    translate: 0 -1px;
+  }
+  button.bg-hot:not(:disabled):active,
+  button.bg-volt:not(:disabled):active {
+    translate: 0 0;
+    scale: 0.98;
+  }
+
+  /* Legacy "chip" buttons (Home / Back / Change game) across game screens. */
+  a.bg-card,
+  button.bg-card {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: border-color 0.2s ease, background-color 0.2s ease, translate 0.25s var(--ease-spring);
+  }
+  a.bg-card:hover,
+  button.bg-card:not(:disabled):hover {
+    translate: 0 -1px;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Type helpers                                                         */
+  /* ------------------------------------------------------------------ */
+  .text-gradient {
+    background: var(--grad-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-iris {
+    background: linear-gradient(110deg, #c4b5fd, #ff7aa8 60%, #ffcf80);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(247, 243, 255, 0.55);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background: var(--grad-brand);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Badges, chips, toggles                                               */
+  /* ------------------------------------------------------------------ */
+  .badge-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .nav-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: rgba(247, 243, 255, 0.85);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, translate 0.25s var(--ease-spring);
+  }
+  .nav-chip:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 45, 111, 0.45);
+    color: var(--color-paper);
+    translate: 0 -1px;
+  }
+
+  .pill-toggle {
+    position: relative;
+    display: flex;
+    gap: 0.35rem;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .pill-toggle-btn {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(247, 243, 255, 0.55);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .pill-toggle-btn:hover {
+    color: var(--color-paper);
+  }
+  .pill-toggle-btn.is-active {
+    background-image: var(--grad-hot);
+    color: #fff;
+    box-shadow: 0 8px 24px -8px rgba(255, 45, 111, 0.7);
+  }
+  .pill-toggle-btn.is-active.is-volt {
+    background-image: var(--grad-volt);
+    color: var(--color-ink);
+    box-shadow: 0 8px 24px -8px rgba(255, 181, 71, 0.6);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Mode card — a full, self-contained choice tile                       */
+  /* ------------------------------------------------------------------ */
+  .mode-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 1.25rem 0.85rem;
+    border-radius: 20px;
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)),
+      var(--color-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(247, 243, 255, 0.55);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.3s ease, color 0.3s ease, box-shadow 0.35s ease, translate 0.35s var(--ease-spring);
+  }
+  .mode-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255, 45, 111, 0.28), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .mode-card.is-volt::after {
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255, 181, 71, 0.26), transparent 60%);
+  }
+  .mode-card:hover {
+    translate: 0 -3px;
+    border-color: rgba(255, 255, 255, 0.16);
+    color: rgba(247, 243, 255, 0.8);
+  }
+  .mode-card > * {
+    position: relative;
+    z-index: 1;
+  }
+  .mode-card-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    font-size: 1.1rem;
+  }
+  .mode-card-desc {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    text-align: center;
+    opacity: 0.8;
+  }
+  .mode-card-check {
+    position: absolute !important;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    opacity: 0;
+    transform: scale(0.3) rotate(-90deg);
+    transition: opacity 0.25s ease, transform 0.4s var(--ease-spring);
+  }
+  .mode-card.is-active {
+    border-color: rgba(255, 45, 111, 0.7);
+    color: var(--color-paper);
+    box-shadow: var(--glow-hot);
+  }
+  .mode-card.is-active::after {
+    opacity: 1;
+  }
+  .mode-card.is-active .mode-card-check {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+    color: var(--color-hot);
+  }
+  .mode-card.is-volt.is-active {
+    border-color: rgba(255, 181, 71, 0.75);
+    box-shadow: var(--glow-volt);
+  }
+  .mode-card.is-volt.is-active .mode-card-check {
+    color: var(--color-volt);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Playing card — a literal card object with a foil sheen               */
+  /* ------------------------------------------------------------------ */
+  .playing-card {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 22px;
+    overflow: hidden;
+    cursor: pointer;
+    border: none;
+    isolation: isolate;
+    transition: translate 0.4s var(--ease-spring), rotate 0.4s var(--ease-spring), box-shadow 0.35s ease, filter 0.2s ease;
+  }
+  .playing-card.is-hot {
+    background:
+      radial-gradient(120% 90% at 20% 0%, #ff7aa8 0%, transparent 55%),
+      linear-gradient(155deg, #ff4f8b 0%, #ff2d6f 40%, #8a0f4a 100%);
+    color: #fff;
+    box-shadow: 0 24px 50px -20px rgba(255, 45, 111, 0.65);
+  }
+  .playing-card.is-volt {
+    background:
+      radial-gradient(120% 90% at 20% 0%, #fff0c2 0%, transparent 55%),
+      linear-gradient(155deg, #ffd27a 0%, #ffb547 45%, #b8571a 100%);
+    color: var(--color-ink);
+    box-shadow: 0 24px 50px -20px rgba(255, 181, 71, 0.55);
+  }
+  .playing-card:not(:disabled):hover {
+    translate: 0 -6px;
+    rotate: -1deg;
+  }
+  /* inset frame line, like a printed card border */
+  .playing-card::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 15px;
+    border: 1px solid currentColor;
+    opacity: 0.28;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* moving foil sheen */
+  .playing-card::after {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.38) 50%, transparent 60%);
+    transform: translateX(-60%);
+    transition: transform 0.9s var(--ease-out-expo);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .playing-card:not(:disabled):hover::after {
+    transform: translateX(60%);
+  }
+
+  .playing-card-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.35;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 14px),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 14px);
+    -webkit-mask: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    mask: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  }
+  .playing-card.is-volt .playing-card-pattern {
+    background-image:
+      repeating-linear-gradient(45deg, rgba(7, 6, 12, 0.14) 0 1px, transparent 1px 14px),
+      repeating-linear-gradient(-45deg, rgba(7, 6, 12, 0.09) 0 1px, transparent 1px 14px);
+  }
+  .playing-card-medallion {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .playing-card-medallion > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    background: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.06);
+  }
+
+  .card-face {
+    position: relative;
+    border-radius: 26px;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 45, 111, 0.16), transparent 60%),
+      linear-gradient(170deg, #1c1828 0%, #0e0c15 100%);
+    border: 1px solid rgba(255, 45, 111, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 80px -28px rgba(255, 45, 111, 0.5);
+    transition: box-shadow 0.35s ease, border-color 0.3s ease;
+  }
+  .card-face.is-volt {
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 181, 71, 0.16), transparent 60%),
+      linear-gradient(170deg, #1c1828 0%, #0e0c15 100%);
+    border-color: rgba(255, 181, 71, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 80px -28px rgba(255, 181, 71, 0.42);
+  }
+
+  .card-index {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    z-index: 1;
+  }
+  .card-index-tl { top: 16px; left: 18px; }
+  .card-index-br { bottom: 16px; right: 18px; transform: rotate(180deg); }
+
+  /* ------------------------------------------------------------------ */
+  /* Buttons                                                              */
+  /* ------------------------------------------------------------------ */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    width: 100%;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    transition: translate 0.3s var(--ease-spring), scale 0.2s ease, box-shadow 0.3s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    min-height: 54px;
+    padding: 0.85rem 1.75rem;
+    font-size: 1.02rem;
+    background-image: var(--grad-hot);
+    color: #fff;
+    box-shadow: var(--shadow-hard), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .btn-primary.is-volt {
+    background-image: var(--grad-volt);
+    color: var(--color-ink);
+    box-shadow: 0 14px 34px -12px rgba(255, 181, 71, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .btn-primary.is-brand {
+    background-image: var(--grad-brand);
+  }
+  /* shine sweep */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+  .btn-primary:not(:disabled):hover {
+    translate: 0 -2px;
+    box-shadow: var(--glow-hot), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .btn-primary.is-volt:not(:disabled):hover {
+    box-shadow: var(--glow-volt), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .btn-primary:not(:disabled):hover::after {
+    transform: translateX(120%);
+  }
+  .btn-primary:not(:disabled):active {
+    translate: 0 0;
+    scale: 0.98;
+  }
+  .btn-secondary {
+    min-height: 48px;
+    padding: 0.7rem 1.4rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--color-paper);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.22);
+    translate: 0 -1px;
+  }
+  .btn-ghost {
+    width: auto;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    background: transparent;
+    color: rgba(247, 243, 255, 0.6);
+    font-weight: 600;
+  }
+  .btn-ghost:not(:disabled):hover {
+    color: var(--color-paper);
+  }
+  .btn-danger {
+    min-height: 44px;
+    padding: 0.6rem 1.2rem;
+    background: rgba(255, 92, 108, 0.08);
+    border: 1px solid rgba(255, 92, 108, 0.28);
+    color: var(--color-wine);
+  }
+  .btn-danger:not(:disabled):hover {
+    background: rgba(255, 92, 108, 0.16);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Form fields                                                          */
+  /* ------------------------------------------------------------------ */
+  .field {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.8rem 1.1rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--color-paper);
+    font-weight: 500;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+  }
+  .field::placeholder {
+    color: rgba(247, 243, 255, 0.35);
+  }
+  .field:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .field:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 45, 111, 0.65);
+    box-shadow: 0 0 0 4px rgba(255, 45, 111, 0.14);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(247, 243, 255, 0.5);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Avatars                                                              */
+  /* ------------------------------------------------------------------ */
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: #fff;
+    background-image: var(--grad-hot);
+    box-shadow: 0 0 0 3px rgba(7, 6, 12, 0.9), 0 0 0 4px rgba(255, 45, 111, 0.4);
+  }
+  .avatar.is-volt {
+    background-image: var(--grad-volt);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgba(7, 6, 12, 0.9), 0 0 0 4px rgba(255, 181, 71, 0.4);
+  }
+  .avatar.is-iris {
+    background-image: var(--grad-iris);
+    box-shadow: 0 0 0 3px rgba(7, 6, 12, 0.9), 0 0 0 4px rgba(139, 92, 246, 0.45);
+  }
+
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-aqua);
+  }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
 }
 
-/* The premium card surface: hairline border, soft colored glow instead of a
-   blurred glass panel or a flat hard-offset shadow. */
-.card-poster {
-  background-color: var(--color-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  box-shadow: var(--shadow-poster);
-}
-.card-poster-volt {
-  box-shadow: var(--shadow-poster-volt);
-}
-
-/* A refined tag/label (TRUTH / DARE / HOST / etc) — a pill, not a tilted
-   rubber stamp. Border/background color is set per usage via Tailwind
-   classes; this only controls shape and type treatment. */
-.badge-stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-/* Segmented pill toggle (Normal/Spicy, tabs, etc). */
-.pill-toggle {
-  display: flex;
-  gap: 0.5rem;
-  padding: 4px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-}
-.pill-toggle-btn {
-  flex: 1;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(242, 236, 226, 0.55);
-  font-family: var(--font-display);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-.pill-toggle-btn.is-active {
-  background: var(--color-hot);
-  color: var(--color-paper);
-  box-shadow: 0 6px 18px -6px rgba(200, 37, 63, 0.5);
-}
-.pill-toggle-btn.is-active.is-volt {
-  background: var(--color-volt);
-  color: var(--color-ink);
-  box-shadow: 0 6px 18px -6px rgba(212, 175, 106, 0.45);
-}
-
-/*
- * Mode-card: a full, self-contained choice (icon + title + always-visible
- * description), for picking between two named options — Normal/Spicy,
- * difficulty levels, game variants. More substantial than a slim toggle:
- * both options show their identity at once so picking one is a real choice,
- * not a switch flip. The active state tints and glows rather than flooding
- * the card with a flat neon fill.
- */
-.mode-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  width: 100%;
-  padding: 1.1rem 0.75rem;
-  border-radius: 14px;
-  background: var(--color-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(242, 236, 226, 0.5);
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-.mode-card-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  font-size: 1rem;
-}
-.mode-card-desc {
-  font-size: 0.7rem;
-  line-height: 1.3;
-  text-align: center;
-  opacity: 0.85;
-}
-.mode-card-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 18px;
-  height: 18px;
-  opacity: 0;
-  transform: scale(0.5);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-.mode-card.is-active {
-  background: rgba(200, 37, 63, 0.12);
-  border-color: var(--color-hot);
-  color: var(--color-paper);
-  box-shadow: 0 0 0 1px rgba(200, 37, 63, 0.4) inset, 0 10px 28px -10px rgba(200, 37, 63, 0.4);
-}
-.mode-card.is-volt.is-active {
-  background: rgba(212, 175, 106, 0.14);
-  border-color: var(--color-volt);
-  box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.45) inset, 0 10px 28px -10px rgba(212, 175, 106, 0.35);
-}
-.mode-card.is-active .mode-card-check {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/*
- * Playing card: a literal card-shaped object (portrait aspect ratio, rounded
- * corners, mirrored corner index marks) — for anything meant to feel like a
- * physical card you're drawing/flipping, not a generic panel. `.playing-card`
- * fixes the shape for content that doesn't vary (a face-down back); a
- * revealed *face* with variable-length text should use `.card-face` instead,
- * which keeps the same visual language without locking the aspect ratio (so
- * long questions don't clip or leave a huge empty card).
- */
-.playing-card {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  border-radius: 18px;
-  overflow: hidden;
-  cursor: pointer;
-  border: none;
-}
-.playing-card.is-hot {
-  background: linear-gradient(155deg, #e0455c 0%, var(--color-hot) 45%, #74111f 100%);
-  color: var(--color-paper);
-}
-.playing-card.is-volt {
-  background: linear-gradient(155deg, #ecdbb2 0%, var(--color-volt) 45%, #99793c 100%);
-  color: var(--color-ink);
-}
-
-.playing-card-pattern {
-  position: absolute;
-  inset: 0;
-  opacity: 0.5;
-  background:
-    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.22), transparent 55%),
-    radial-gradient(circle at 82% 92%, rgba(0, 0, 0, 0.32), transparent 60%);
-}
-.playing-card-medallion {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.playing-card-medallion > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30%;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  border: 1.5px solid currentColor;
-  opacity: 0.95;
-}
-
-.card-face {
-  position: relative;
-  border-radius: 20px;
-  background: linear-gradient(165deg, var(--color-card) 0%, #0f0d12 100%);
-  border: 1px solid rgba(200, 37, 63, 0.4);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 24px 64px -20px rgba(200, 37, 63, 0.35);
-}
-.card-face.is-volt {
-  border-color: rgba(212, 175, 106, 0.45);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 24px 64px -20px rgba(212, 175, 106, 0.3);
-}
-
-.card-index {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.card-index-tl { top: 14px; left: 16px; }
-.card-index-br { bottom: 14px; right: 16px; transform: rotate(180deg); }
-
-/*
- * Standardized buttons. Before this, every button was a raw <button> with
- * its own ad hoc padding (found: py-1.5, py-2, py-3, py-4, py-5 all mixed
- * across pages, some effectively unpadded). These three tiers replace that:
- * primary (48px+, the one clear per-screen action), secondary (44px, a
- * real but lower-priority action), ghost (44px tap area but visually a text
- * link, for tertiary/rarely-used actions like "choose a different card").
- * No new colors — same bg-hot/bg-volt/card tokens already in use.
- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  text-align: center;
-  cursor: pointer;
-  transition: filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.btn-primary {
-  min-height: 48px;
-  padding: 0.75rem 1.5rem;
-  background: var(--color-hot);
-  color: var(--color-paper);
-  box-shadow: var(--shadow-hard);
-}
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-.btn-primary.is-volt {
-  background: var(--color-volt);
-  color: var(--color-ink);
-}
-.btn-secondary {
-  min-height: 44px;
-  padding: 0.625rem 1.25rem;
-  background: var(--color-card);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--color-paper);
-}
-.btn-secondary:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.25);
-}
-.btn-ghost {
-  width: auto;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  background: transparent;
-  color: rgba(242, 236, 226, 0.6);
-  text-transform: none;
-  font-weight: 600;
-  letter-spacing: normal;
-}
-.btn-ghost:hover:not(:disabled) {
-  color: var(--color-paper);
+@keyframes live-ping {
+  75%, 100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }

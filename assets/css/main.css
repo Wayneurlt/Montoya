@@ -5,11 +5,12 @@
 /* Global: allow document scroll on all devices (critical for iOS) */
 html {
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
   overflow-x: hidden;
   overflow-y: scroll;
   height: auto;
   min-height: 100%;
+  background-color: #07060c;
+  color-scheme: dark;
 }
 
 body {
@@ -19,6 +20,30 @@ body {
   position: relative;
   min-height: 100%;
   height: auto;
+  background-color: #07060c;
+  color: #f7f3ff;
+  /* Literal family names (not only the theme vars) so @nuxt/fonts detects
+     and self-hosts them. */
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display,
+.font-brand {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+h1.font-display,
+h2.font-display,
+.font-brand {
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: rgba(255, 45, 111, 0.45);
+  color: #fff;
 }
 
 /* Ensure Nuxt app root doesn't block scroll on mobile */
@@ -29,9 +54,39 @@ body {
 
 /* Focus styles for accessibility (keyboard / focus-visible) */
 a:focus-visible,
-button:focus-visible {
-  outline: 2px solid rgba(200, 37, 63, 0.85);
-  outline-offset: 2px;
+button:focus-visible,
+[role="radio"]:focus-visible {
+  outline: 2px solid #ff2d6f;
+  outline-offset: 3px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 4px rgba(255, 45, 111, 0.15);
+}
+
+select option {
+  background: #16131f;
+  color: #f7f3ff;
+}
+
+/* Thin, on-brand scrollbars (desktop) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 45, 111, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#ff2d6f, #8b5cf6);
+  border-radius: 999px;
+  border: 2px solid #07060c;
 }
 
 /* Better mobile scrolling */
@@ -39,7 +94,7 @@ button:focus-visible {
   * {
     -webkit-tap-highlight-color: transparent;
   }
-  
+
   body {
     overflow-x: hidden;
     width: 100%;
@@ -67,4 +122,46 @@ button:focus-visible {
 
 .animate-spin-slow {
   animation: spin-slow 10s linear infinite;
+}
+
+/* AOS: a tasteful default distance (the library default of 100px feels heavy) */
+[data-aos="fade-up"] {
+  transform: translate3d(0, 28px, 0);
+}
+[data-aos="fade-down"] {
+  transform: translate3d(0, -28px, 0);
+}
+[data-aos="fade-right"] {
+  transform: translate3d(-28px, 0, 0);
+}
+[data-aos="fade-left"] {
+  transform: translate3d(28px, 0, 0);
+}
+[data-aos="blur-up"] {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, 24px, 0) scale(0.98);
+  transition-property: opacity, transform, filter;
+}
+[data-aos="blur-up"].aos-animate {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Users who asked for less motion get the content immediately. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
