@@ -13,10 +13,17 @@ export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
   css: [
+    "aos/dist/aos.css",
     "~/assets/css/main.css",
     "notivue/notification.css",
     "notivue/animations.css",
   ],
+  fonts: {
+    families: [
+      { name: "Bricolage Grotesque", provider: "google", weights: [400, 500, 600, 700, 800] },
+      { name: "Plus Jakarta Sans", provider: "google", weights: [400, 500, 600, 700, 800] },
+    ],
+  },
   icon: {
     clientBundle: {
       scan: true,
@@ -59,6 +66,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=overlays-content" },
+        { name: "theme-color", content: "#07060c" },
       ],
       link: [
         { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
@@ -102,8 +110,8 @@ export default defineNuxtConfig({
       name: "Montoya",
       short_name: "Montoya",
       description: "Montoya — multiplayer Truth or Dare and party games.",
-      theme_color: "#c8253f",
-      background_color: "#0a0a0d",
+      theme_color: "#07060c",
+      background_color: "#07060c",
       display: "standalone",
       start_url: "/",
       icons: [
