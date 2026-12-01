@@ -21,8 +21,10 @@
   bottom: 0;
   z-index: 20;
   margin-top: 1.5rem;
-  padding-top: 2rem;
-  background: linear-gradient(to bottom, rgba(7, 6, 12, 0), rgba(7, 6, 12, 0.82) 45%, rgba(7, 6, 12, 0.95));
+  padding-top: 1.5rem;
+  /* Short fade, then solid: the hint text and buttons must always sit on an
+     opaque surface, never over the content scrolling underneath. */
+  background: linear-gradient(to bottom, rgba(7, 6, 12, 0), rgba(7, 6, 12, 0.97) 1.5rem, #07060c);
   pointer-events: none;
 }
 .sticky-action-bar-inner {

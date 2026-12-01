@@ -29,8 +29,9 @@
             v-for="(step, index) in steps"
             :key="index"
             type="button"
-            class="flex-1 text-left group"
+            class="flex-1 text-left group py-3 -my-3"
             :disabled="index > currentStep"
+            :aria-label="`Step ${index + 1}: ${step.title}`"
             @click="index < currentStep && goToStep(index)"
           >
             <span class="block h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -71,17 +72,21 @@
             v-for="(mode, modeIndex) in gameModes"
             :key="mode.value"
             @click="gameStore.setGameMode(mode.value); punchScale($event.currentTarget)"
-            class="mode-card stagger-item !items-start !text-left !p-6 min-h-[11rem]"
+            class="mode-card stagger-item !flex-row sm:!flex-col !items-center sm:!items-start !text-left !gap-4 sm:!gap-1 !p-4 sm:!p-6 sm:min-h-[11rem]"
             :class="[modeIndex === 1 ? 'is-volt' : '', { 'is-active': gameStore.gameMode === mode.value }]"
           >
+            <!-- Phones: compact row (icon beside text) so both choices fit on
+                 screen above the action bar. sm+: a tall tile. -->
             <span
-              class="w-12 h-12 rounded-2xl grid place-items-center mb-2"
+              class="w-12 h-12 shrink-0 rounded-2xl grid place-items-center sm:mb-2"
               :class="modeIndex === 1 ? 'bg-volt text-ink' : 'bg-hot text-white'"
             >
               <Icon :icon="mode.icon" class="w-6 h-6" />
             </span>
-            <span class="mode-card-title !text-2xl text-paper">{{ mode.label }}</span>
-            <span class="mode-card-desc !text-left !text-sm">{{ mode.description }}</span>
+            <span class="flex flex-col gap-1 min-w-0 pr-6 sm:pr-0">
+              <span class="mode-card-title !text-xl sm:!text-2xl text-paper">{{ mode.label }}</span>
+              <span class="mode-card-desc !text-left !text-sm">{{ mode.description }}</span>
+            </span>
             <Icon icon="mdi:check-circle" class="mode-card-check !w-6 !h-6 !top-4 !right-4" />
           </button>
         </div>
