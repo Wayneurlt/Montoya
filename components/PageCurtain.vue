@@ -6,9 +6,7 @@
     <div ref="panelARef" class="curtain-panel curtain-panel-a" />
     <div ref="panelBRef" class="curtain-panel curtain-panel-b">
       <div ref="markRef" class="curtain-mark">
-        <span class="curtain-suit">♠</span>
-        <span class="font-brand curtain-word">Mont<span class="text-gradient">o</span>ya</span>
-        <span class="curtain-suit">♥</span>
+        <img src="/logo-light.png" alt="" width="813" height="192" class="curtain-logo" />
       </div>
     </div>
   </div>
@@ -92,15 +90,8 @@ onMounted(() => {
   gap: 1rem;
   opacity: 0;
 }
-.curtain-word {
-  font-size: clamp(2.25rem, 8vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: #f7f3ff;
-}
-.curtain-suit {
-  font-family: Georgia, serif;
-  font-size: clamp(1.25rem, 4vw, 2rem);
-  color: rgba(255, 181, 71, 0.7);
+.curtain-logo {
+  height: clamp(56px, 12vw, 96px);
+  width: auto;
 }
 </style>
