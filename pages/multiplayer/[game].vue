@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom">
+  <div class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-clip safe-bottom">
     <BackgroundIcons />
 
     <!-- Error State -->
