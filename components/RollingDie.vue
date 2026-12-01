@@ -19,21 +19,39 @@
     <div ref="bodyRef" class="die-body" aria-hidden="true" @click="$emit('tap', $event)">
       <div class="die-tilt">
         <div ref="cubeRef" class="die-cube">
-          <!-- Inner cross-section planes: fill the gaps the rounded face
-               corners would otherwise leave, so the die reads as solid. -->
-          <span class="die-core die-core-x" />
-          <span class="die-core die-core-y" />
-          <span class="die-core die-core-z" />
+          <!--
+            A true rounded cube. Each side is a stack of thin slices whose
+            size and corner radius follow the rounded-cube profile: the full
+            rounded square at the base of the curve, shrinking to the flat
+            engraved face on top. Together the slices trace continuous
+            rounded edges and corners — no gaps where faces meet.
+          -->
           <div
             v-for="(face, i) in FACES"
             :key="face.name"
-            class="die-face"
+            class="die-side"
             :class="`face-${face.name}`"
-            :style="{ transform: face.transform }"
           >
-            <span class="die-face-label">{{ label }}</span>
-            <span class="die-face-text" :class="sizeClass(faceText[i])">{{ faceText[i] }}</span>
-            <span class="die-face-gem" />
+            <span
+              v-for="(slice, k) in SLICES"
+              :key="k"
+              class="die-slice"
+              :class="{ 'is-flat': k === SLICES.length - 1 }"
+              :style="{
+                transform: `${face.rot} translateZ(calc(var(--s) * ${slice.depth}))`,
+                inset: `calc(var(--s) * ${slice.inset})`,
+                borderRadius: `calc(var(--s) * ${slice.radius})`,
+                '--shade': slice.shade,
+              }"
+            />
+            <div
+              class="die-face"
+              :style="{ transform: `${face.rot} translateZ(calc(var(--h) + 0.4px))` }"
+            >
+              <span class="die-face-label">{{ label }}</span>
+              <span class="die-face-text" :class="sizeClass(faceText[i])">{{ faceText[i] }}</span>
+              <span class="die-face-gem" />
+            </div>
           </div>
         </div>
       </div>
@@ -42,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import gsap from 'gsap'
 
 const props = withDefaults(
@@ -62,6 +80,11 @@ const props = withDefaults(
     highlight?: boolean
     /** Play the synthesized landing "clack". */
     sound?: boolean
+    /**
+     * Slices per rounded edge. More = smoother edges but more 3D layers to
+     * composite; small dice (e.g. decorative ones) look the same with fewer.
+     */
+    detail?: number
   }>(),
   {
     value: '',
@@ -71,6 +94,7 @@ const props = withDefaults(
     from: 'left',
     highlight: false,
     sound: true,
+    detail: 11,
   }
 )
 defineEmits<{ (e: 'tap', ev: MouseEvent): void }>()
@@ -81,13 +105,38 @@ defineEmits<{ (e: 'tap', ev: MouseEvent): void }>()
 // is always written as `rotateX(rx) rotateY(ry)` and we only ever land with
 // one of them non-zero (mod 360), so every face lands upright.
 const FACES = [
-  { name: 'front', transform: 'rotateY(0deg) translateZ(var(--h))', land: [0, 0] },
-  { name: 'back', transform: 'rotateY(180deg) translateZ(var(--h))', land: [0, 180] },
-  { name: 'right', transform: 'rotateY(90deg) translateZ(var(--h))', land: [0, -90] },
-  { name: 'left', transform: 'rotateY(-90deg) translateZ(var(--h))', land: [0, 90] },
-  { name: 'top', transform: 'rotateX(90deg) translateZ(var(--h))', land: [-90, 0] },
-  { name: 'bottom', transform: 'rotateX(-90deg) translateZ(var(--h))', land: [90, 0] },
+  { name: 'front', rot: 'rotateY(0deg)', land: [0, 0] },
+  { name: 'back', rot: 'rotateY(180deg)', land: [0, 180] },
+  { name: 'right', rot: 'rotateY(90deg)', land: [0, -90] },
+  { name: 'left', rot: 'rotateY(-90deg)', land: [0, 90] },
+  { name: 'top', rot: 'rotateX(90deg)', land: [-90, 0] },
+  { name: 'bottom', rot: 'rotateX(-90deg)', land: [90, 0] },
 ] as const
+
+// Rounded-cube profile, in units of the edge length s. Half-size h = 0.5,
+// edge/corner radius r; the flat part of each face is a square of half-size
+// a = h - r. A slice at depth d (a ≤ d ≤ h) along a face's normal is a
+// rounded square of half-size a + ρ with corner radius ρ, ρ = √(r² − (d − a)²).
+const R = 0.15
+const A = 0.5 - R
+const SLICES = computed(() => {
+  const SLICE_COUNT = Math.max(3, Math.round(props.detail))
+  return Array.from({ length: SLICE_COUNT }, (_, k) => {
+  const t = k / (SLICE_COUNT - 1) // 0 = base of the curve, 1 = flat face
+  const d = A + R * t * 0.985
+  const rho = Math.sqrt(Math.max(R * R - (d - A) * (d - A), 0))
+  const half = A + rho
+  return {
+    depth: d.toFixed(4),
+    inset: (0.5 - half).toFixed(4),
+    radius: rho.toFixed(4),
+    // Lower slices form the curved edge, which turns away from the light.
+    // One uniform tone for the whole curved edge (per-slice shading shows up
+    // as visible bands); only the flat face on top is lighter.
+    shade: k === SLICE_COUNT - 1 ? '0' : '0.16',
+  }
+  })
+})
 
 const shadowRef = ref<HTMLElement | null>(null)
 const bodyRef = ref<HTMLElement | null>(null)
@@ -175,6 +224,8 @@ function clack(intensity = 1) {
 }
 function buzz(ms: number) {
   try {
+    // Browsers block vibration until the user has interacted with the page.
+    if ((navigator as any).userActivation && !(navigator as any).userActivation.hasBeenActive) return
     navigator.vibrate?.(ms)
   } catch {
     /* unsupported */
@@ -411,64 +462,83 @@ onBeforeUnmount(() => {
   will-change: transform;
 }
 
-/* ----- faces ----- */
-.die-face {
+/* ----- rounded-cube slices ----- */
+.die-side {
   position: absolute;
   inset: 0;
+  transform-style: preserve-3d;
+  /* Per-side lighting (light from above-left); the slices and the face
+     decal both read it. */
+  --side-dark: 0;
+  --side-light: 0;
+}
+.face-top {
+  --side-light: 0.14;
+}
+.face-left {
+  --side-dark: 0.06;
+}
+.face-right,
+.face-back {
+  --side-dark: 0.16;
+}
+.face-bottom {
+  --side-dark: 0.3;
+}
+.die-slice {
+  position: absolute;
+  /* The curved edge: identical on every side, so where slices from two
+     neighbouring sides interleave along an edge there's nothing to stripe. */
+  background: color-mix(in srgb, var(--die-lo) calc(var(--shade) * 100%), var(--die-mid));
+  backface-visibility: visible;
+  /* A rim in the slice's own colour closes the hairline gaps between
+     neighbouring slices when seen at an angle. */
+  box-shadow: 0 0 0 calc(var(--s) * 0.012) color-mix(in srgb, var(--die-lo) calc(var(--shade) * 100%), var(--die-mid));
+}
+
+/* The flat face carries the per-side lighting. */
+.die-slice.is-flat {
+  background:
+    linear-gradient(rgba(255, 255, 255, var(--side-light)), rgba(255, 255, 255, var(--side-light))),
+    linear-gradient(rgba(0, 0, 0, var(--side-dark)), rgba(0, 0, 0, var(--side-dark))),
+    var(--die-mid);
+}
+
+/* ----- engraved face decal (sits on the flat part of each side) ----- */
+.die-face {
+  position: absolute;
+  inset: calc(var(--s) * 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--s) * 0.035);
-  padding: calc(var(--s) * 0.1);
-  border-radius: calc(var(--s) * 0.2);
+  gap: calc(var(--s) * 0.03);
+  padding: calc(var(--s) * 0.02);
+  border-radius: calc(var(--s) * 0.08);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   color: var(--die-ink);
   text-align: center;
-  background:
-    radial-gradient(130% 110% at 28% 20%, var(--die-hi) 0%, var(--die-mid) 48%, var(--die-lo) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 calc(var(--s) * 0.03) calc(var(--s) * 0.05) rgba(255, 255, 255, 0.35),
-    inset 0 calc(var(--s) * -0.05) calc(var(--s) * 0.1) rgba(0, 0, 0, 0.28),
-    inset 0 0 calc(var(--s) * 0.12) rgba(0, 0, 0, 0.18);
+  /* A soft glossy highlight on the flat face. */
+  background: radial-gradient(120% 100% at 30% 22%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 60%);
 }
-/* Fixed per-face lighting: light comes from above-left. */
-.die-face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.face-top::after {
-  background: rgba(255, 255, 255, 0.16);
-}
-.face-right::after,
-.face-back::after {
-  background: rgba(0, 0, 0, 0.18);
-}
-.face-bottom::after {
-  background: rgba(0, 0, 0, 0.32);
-}
-.face-left::after {
-  background: rgba(0, 0, 0, 0.08);
-}
-
 /* Engraved text: light lip below, dark shadow above = cut into the resin. */
 .die-face-label {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: calc(var(--s) * 0.07);
+  font-size: calc(var(--s) * 0.065);
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   opacity: 0.6;
   text-shadow: 0 1px 0 var(--die-engrave-light), 0 -1px 0 var(--die-engrave-dark);
 }
 .die-face-text {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: calc(var(--s) * 0.165);
+  font-size: calc(var(--s) * 0.15);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.01em;
@@ -476,32 +546,20 @@ onBeforeUnmount(() => {
   text-shadow: 0 1px 0 var(--die-engrave-light), 0 -1px 0 var(--die-engrave-dark);
 }
 .die-face-text.is-long {
-  font-size: calc(var(--s) * 0.13);
+  font-size: calc(var(--s) * 0.12);
 }
 .die-face-text.is-xlong {
-  font-size: calc(var(--s) * 0.112);
+  font-size: calc(var(--s) * 0.102);
 }
 .die-face-gem {
-  width: calc(var(--s) * 0.065);
-  height: calc(var(--s) * 0.065);
+  position: relative;
+  z-index: 1;
+  width: calc(var(--s) * 0.06);
+  height: calc(var(--s) * 0.06);
   border-radius: 999px;
   background: currentColor;
-  opacity: 0.35;
+  opacity: 0.32;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4), 0 1px 0 var(--die-engrave-light);
-}
-
-/* ----- solid core ----- */
-.die-core {
-  position: absolute;
-  inset: calc(var(--s) * 0.02);
-  background: var(--die-core);
-  backface-visibility: visible;
-}
-.die-core-x {
-  transform: rotateX(90deg);
-}
-.die-core-y {
-  transform: rotateY(90deg);
 }
 
 /* ----- highlight ("Your Choice") ----- */
@@ -510,9 +568,5 @@ onBeforeUnmount(() => {
   filter: blur(6px);
 }
 .die-stage.is-highlight .die-face {
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.7),
-    inset 0 calc(var(--s) * 0.03) calc(var(--s) * 0.05) rgba(255, 255, 255, 0.35),
-    inset 0 calc(var(--s) * -0.05) calc(var(--s) * 0.1) rgba(0, 0, 0, 0.28);
-}
-</style>
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+}</style>
