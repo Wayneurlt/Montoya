@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom"
+    class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom"
   >
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
@@ -9,40 +9,17 @@
     <div
       class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10"
     >
-      <!-- Home Button -->
-      <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-6">
-        <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="nav-chip flex-1 sm:flex-initial justify-center">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span>Home</span>
-          </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip flex-1 sm:flex-initial justify-center">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-        </div>
-
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-white/5 text-paper/80 border border-white/15 whitespace-nowrap">
-            <Icon icon="mdi:account-group" class="w-3.5 h-3.5" />
-            Family
-          </span>
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot/10 text-hot border border-hot/30 whitespace-nowrap">
-            Round {{ gameStore.currentRound + 1 }}
-          </span>
-        </div>
-      </div>
-
-      <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
-        <div class="eyebrow mb-3">
-          <Icon icon="mdi:drama-masks" class="w-4 h-4 text-hot" />
-          Trust no one
-        </div>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
-          The <span class="text-gradient">Imposter</span>
-        </h1>
-        <p class="text-paper/55 text-sm font-medium px-2">Find the person with the different task.</p>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef">
+        <GameHeader before="The " accent="Imposter" eyebrow="Trust no one" subtitle="Find the person with the different task.">
+          <template #meta>
+            <span class="badge-stamp bg-white/5 text-paper/80 border border-white/15">
+              <Icon icon="mdi:account-group" class="w-3.5 h-3.5" />
+              Family
+            </span>
+            <span class="badge-stamp bg-hot/10 text-hot border border-hot/30">Round {{ gameStore.currentRound + 1 }}</span>
+          </template>
+        </GameHeader>
       </div>
 
       <!-- Game Phase: Setup -->
@@ -85,7 +62,7 @@
 
       <!-- Game Phase: Role Reveal -->
       <div v-if="gamePhase === 'reveal'" class="space-y-4 sm:space-y-5 md:space-y-6">
-        <div class="text-center mb-2">
+        <div v-show="!currentReveal" class="text-center mb-2">
           <p class="text-sm sm:text-base text-paper/55 max-w-sm mx-auto">
             Pass the device around. Each player taps their card to see their task.
           </p>
@@ -95,7 +72,7 @@
              (with their name), flips it in place to see their task, then it
              goes back to the bottom of the deck before the phone is passed. -->
         <div class="mb-2">
-          <div class="w-[118px] sm:w-[132px] mx-auto">
+          <div class="mx-auto transition-[width] duration-500" :class="currentReveal ? 'w-[84px] sm:w-[118px]' : 'w-[118px] sm:w-[132px]'">
             <CardDeck
               ref="roleDeckRef"
               tone="hot"

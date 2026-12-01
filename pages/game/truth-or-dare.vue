@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom"
+    class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom"
   >
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
@@ -9,86 +9,94 @@
     <div
       class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10"
     >
-      <!-- Header -->
-      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-6">
-        <div class="flex gap-2 min-w-0">
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-          <NuxtLink to="/" class="nav-chip" aria-label="Home">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span class="hidden sm:inline">Home</span>
-          </NuxtLink>
-        </div>
-
-        <span
-          class="badge-stamp text-[10px] px-3 py-1.5 border shrink-0"
-          :class="
-            gameMode === 'free-for-all'
-              ? 'border-hot/40 text-hot bg-hot/10'
-              : gameMode === 'relationship'
-              ? 'border-volt/40 text-volt bg-volt/10'
-              : 'border-iris/40 text-paper bg-iris/10'
-          "
-        >
-          <Icon
-            :icon="gameMode === 'free-for-all' ? 'mdi:account-group' : gameMode === 'relationship' ? 'mdi:heart-multiple' : 'mdi:account-multiple'"
-            class="w-3.5 h-3.5"
-          />
-          {{ gameMode === "free-for-all" ? "Free-for-All" : gameMode === "relationship" ? "Paired" : "Teams" }}
-        </span>
-      </div>
-
-      <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-7 sm:mb-8">
-        <p class="eyebrow mb-3">Pass &amp; play</p>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
-          Truth <span class="text-gradient">or</span> Dare
-        </h1>
-        <p class="text-paper/55 text-sm sm:text-base">Choose your challenge and answer honestly.</p>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef">
+        <GameHeader before="Truth " accent="or" after=" Dare" eyebrow="Pass & play" subtitle="Choose your challenge and answer honestly.">
+          <template #meta>
+            <span
+              class="badge-stamp border"
+              :class="
+                gameMode === 'free-for-all'
+                  ? 'border-hot/40 text-hot bg-hot/10'
+                  : gameMode === 'relationship'
+                  ? 'border-volt/40 text-volt bg-volt/10'
+                  : 'border-iris/40 text-paper bg-iris/10'
+              "
+            >
+              <Icon
+                :icon="gameMode === 'free-for-all' ? 'mdi:account-group' : gameMode === 'relationship' ? 'mdi:heart-multiple' : 'mdi:account-multiple'"
+                class="w-3.5 h-3.5"
+              />
+              {{ gameMode === "free-for-all" ? "Free-for-All" : gameMode === "relationship" ? "Paired" : "Teams" }}
+            </span>
+          </template>
+        </GameHeader>
       </div>
 
       <!-- Current Player -->
-      <div ref="turnBlockRef" class="card-poster p-4 sm:p-5 mb-6 overflow-hidden">
-        <div class="flex items-center justify-center gap-4">
-          <div class="avatar w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl">
+      <div ref="turnBlockRef" class="card-poster p-3 sm:p-5 mb-4 sm:mb-6 overflow-hidden">
+        <div class="flex items-center justify-center gap-3 sm:gap-4">
+          <div class="avatar w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
             {{ currentPlayer?.name?.charAt(0)?.toUpperCase() }}
           </div>
           <div class="text-left min-w-0">
             <div class="eyebrow !text-[10px]">Now playing</div>
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-2xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</span>
-              <span class="text-2xl flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : '♀' }}</span>
+              <span class="text-xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</span>
+              <span class="text-xl sm:text-2xl flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : '♀' }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Intensity Mode: two full choices, not a slim switch -->
-      <div ref="toggleBlockRef" class="mb-6 grid grid-cols-2 gap-3">
-        <button
-          @click="setSpicyMode(false, $event)"
-          class="mode-card"
-          :class="{ 'is-active': !isSpicyMode }"
-        >
-          <Icon icon="mdi:emoticon-happy-outline" class="w-7 h-7" />
-          <span class="mode-card-title">Normal</span>
-          <span class="mode-card-desc">Mild and playful questions</span>
-          <Icon icon="mdi:check-circle" class="mode-card-check" />
-        </button>
-        <button
-          @click="setSpicyMode(true, $event)"
-          class="mode-card is-volt"
-          :class="{ 'is-active': isSpicyMode }"
-        >
-          <Icon icon="mdi:fire" class="w-7 h-7" />
-          <span class="mode-card-title">Spicy</span>
-          <span class="mode-card-desc">Hot and steamy questions</span>
-          <Icon icon="mdi:check-circle" class="mode-card-check" />
-        </button>
+      <!-- Intensity. Phones: a slim switch. sm+: two full choice tiles.
+           Hidden while a card is in play so the card gets the screen. -->
+      <div v-show="!currentCard" ref="toggleBlockRef" class="mb-5 sm:mb-6">
+        <div class="pill-toggle sm:!hidden" role="radiogroup" aria-label="Question intensity">
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="!isSpicyMode"
+            @click="setSpicyMode(false, $event)"
+            class="pill-toggle-btn min-h-[44px] flex items-center justify-center gap-2 text-sm"
+            :class="{ 'is-active': !isSpicyMode }"
+          >
+            <Icon icon="mdi:emoticon-happy-outline" class="w-5 h-5" /> Normal
+          </button>
+          <button
+            type="button"
+            role="radio"
+            :aria-checked="isSpicyMode"
+            @click="setSpicyMode(true, $event)"
+            class="pill-toggle-btn is-volt min-h-[44px] flex items-center justify-center gap-2 text-sm"
+            :class="{ 'is-active': isSpicyMode }"
+          >
+            <Icon icon="mdi:fire" class="w-5 h-5" /> Spicy
+          </button>
+        </div>
+        <div class="hidden sm:grid grid-cols-2 gap-3">
+          <button
+            @click="setSpicyMode(false, $event)"
+            class="mode-card"
+            :class="{ 'is-active': !isSpicyMode }"
+          >
+            <Icon icon="mdi:emoticon-happy-outline" class="w-7 h-7" />
+            <span class="mode-card-title">Normal</span>
+            <span class="mode-card-desc">Mild and playful questions</span>
+            <Icon icon="mdi:check-circle" class="mode-card-check" />
+          </button>
+          <button
+            @click="setSpicyMode(true, $event)"
+            class="mode-card is-volt"
+            :class="{ 'is-active': isSpicyMode }"
+          >
+            <Icon icon="mdi:fire" class="w-7 h-7" />
+            <span class="mode-card-title">Spicy</span>
+            <span class="mode-card-desc">Hot and steamy questions</span>
+            <Icon icon="mdi:check-circle" class="mode-card-check" />
+          </button>
+        </div>
       </div>
-
       <!-- Loading State -->
       <div v-if="questionsLoading" class="mb-6 card-poster p-4">
         <div class="flex items-center gap-3">
@@ -117,7 +125,7 @@
            and flies it face-up into the play slot; finishing sends it back to
            the bottom of its deck. -->
       <div ref="flipStageRef" class="mb-6">
-        <div class="grid grid-cols-2 gap-5 sm:gap-8 max-w-[290px] sm:max-w-sm mx-auto">
+        <div class="grid grid-cols-2 gap-5 sm:gap-8 mx-auto transition-[max-width] duration-500" :class="currentCard ? 'max-w-[190px] sm:max-w-[260px]' : 'max-w-[290px] sm:max-w-sm'">
           <div class="text-center">
             <CardDeck
               ref="truthDeckRef"

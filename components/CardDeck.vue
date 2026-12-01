@@ -172,6 +172,18 @@ onBeforeUnmount(() => {
   position: relative;
   display: block;
   aspect-ratio: 3 / 4;
+  container-type: inline-size;
+}
+/* Small decks (e.g. shrunk while a card is in play on a phone): drop the
+   bottom corner mark so it can't collide with the label. */
+@container (max-width: 125px) {
+  .deck-top .card-index-br {
+    display: none;
+  }
+  .deck-label {
+    font-size: 0.85rem;
+    bottom: 12%;
+  }
 }
 .deck-card {
   position: absolute !important;

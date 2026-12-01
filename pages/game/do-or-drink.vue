@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom"
+    class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom"
   >
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
@@ -9,55 +9,28 @@
     <div
       class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10"
     >
-      <!-- Home Button & Info -->
-      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-6">
-        <div class="flex gap-2 min-w-0">
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-          <NuxtLink to="/" class="nav-chip" aria-label="Home">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span class="hidden sm:inline">Home</span>
-          </NuxtLink>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span
-            class="badge-stamp text-[10px] px-3 py-1.5 border"
-            :class="
-              gameMode === 'individual'
-                ? 'border-hot/40 text-hot bg-hot/10'
-                : gameMode === 'teams'
-                ? 'border-volt/40 text-volt bg-volt/10'
-                : 'border-iris/40 text-paper bg-iris/10'
-            "
-          >
-            {{
-              gameMode === "individual"
-                ? "Individual"
-                : gameMode === "teams"
-                ? "Teams"
-                : "Elimination"
-            }}
-          </span>
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot text-white">
-            Lv {{ gameLevel }}
-          </span>
-        </div>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef">
+        <GameHeader before="Do " accent="or" after=" Drink" eyebrow="Pass & play" subtitle="Complete the challenge or take the penalty.">
+          <template #meta>
+            <span
+              class="badge-stamp border"
+              :class="
+                gameMode === 'individual'
+                  ? 'border-hot/40 text-hot bg-hot/10'
+                  : gameMode === 'teams'
+                  ? 'border-volt/40 text-volt bg-volt/10'
+                  : 'border-iris/40 text-paper bg-iris/10'
+              "
+            >
+              {{ gameMode === "individual" ? "Individual" : gameMode === "teams" ? "Teams" : "Elimination" }}
+            </span>
+            <span class="badge-stamp bg-hot text-white">Lv {{ gameLevel }}</span>
+          </template>
+        </GameHeader>
       </div>
-
-      <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-7 sm:mb-8">
-        <p class="eyebrow mb-3">Pass &amp; play</p>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
-          Do <span class="text-gradient">or</span> Drink
-        </h1>
-        <p class="text-paper/55 text-sm sm:text-base">Complete the challenge or take the penalty.</p>
-      </div>
-
       <!-- Game Settings -->
-      <div ref="settingsBlockRef" class="mb-6 sm:mb-8">
+      <div v-show="!currentCard" ref="settingsBlockRef" class="mb-4 sm:mb-8">
         <button
           @click="handleToggleSettings($event)"
           class="nav-chip"
@@ -143,15 +116,15 @@
       </div>
 
       <!-- Player Status -->
-      <div ref="turnBlockRef" class="card-poster p-4 sm:p-5 mb-6 flex justify-between items-center gap-3 overflow-hidden">
+      <div ref="turnBlockRef" class="card-poster p-3 sm:p-5 mb-4 sm:mb-6 flex justify-between items-center gap-3 overflow-hidden">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-          <div class="avatar w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl">
+          <div class="avatar w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
             {{ currentPlayer?.name?.charAt(0)?.toUpperCase() }}
           </div>
           <div class="min-w-0">
             <div class="eyebrow !text-[10px]">Now playing</div>
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-2xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</span>
+              <span class="text-xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</span>
               <span class="text-2xl flex-shrink-0 text-hot">{{
                 currentPlayer?.gender === "male" ? "♂" : "♀"
               }}</span>
@@ -171,7 +144,7 @@
            it face-up into the play slot; finishing sends it back to the
            bottom of the deck. -->
       <div ref="flipStageRef" class="mb-6">
-        <div class="max-w-[145px] sm:max-w-[170px] mx-auto text-center">
+        <div class="mx-auto text-center transition-[max-width] duration-500" :class="currentCard ? 'max-w-[96px] sm:max-w-[140px]' : 'max-w-[145px] sm:max-w-[170px]'">
           <CardDeck
             ref="deckRef"
             tone="hot"
@@ -192,7 +165,7 @@
         <div
           v-if="currentCard"
           ref="playSlotRef"
-          class="max-w-md mx-auto mt-7"
+          class="max-w-md mx-auto mt-5 sm:mt-7"
           :style="{ visibility: cardFlipped ? 'visible' : 'hidden' }"
         >
           <div class="card-face p-8 md:p-10 min-h-[280px] flex items-center justify-center">

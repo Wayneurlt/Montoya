@@ -1,49 +1,34 @@
 <template>
-  <div class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom">
+  <div class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom">
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
 
     <div class="max-w-5xl mx-auto relative z-10 pt-4 sm:pt-6 md:pt-8">
-      <!-- Header with Home Button -->
-      <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
-        <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="nav-chip flex-1 sm:flex-initial justify-center">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span>Home</span>
-          </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip flex-1 sm:flex-initial justify-center">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-        </div>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef" class="mb-4 sm:mb-6">
+        <GameHeader before="Would you " accent="rather" eyebrow="Dilemma time" subtitle="Make impossible choices.">
+          <template #meta>
+            <span class="badge-stamp bg-hot/10 text-hot border border-hot/30">
+              <Icon icon="mdi:head-question" class="w-3.5 h-3.5" />
+              Round {{ roundCount }}
+            </span>
+          </template>
+        </GameHeader>
 
-        <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-end min-w-0">
-          <div class="glass rounded-full flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 min-w-0">
+        <div class="flex justify-center">
+          <div class="glass rounded-full flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 min-w-0 max-w-full">
             <div class="avatar w-8 h-8 text-sm">
               {{ (currentPlayer?.name || 'P').charAt(0).toUpperCase() }}
             </div>
             <div class="min-w-0 text-left">
               <div class="eyebrow !text-[9px] !gap-1.5 before:!w-3">Now playing</div>
               <div class="text-sm font-display font-extrabold text-paper flex items-center gap-1 leading-tight">
-                <span class="truncate max-w-[110px] sm:max-w-[160px]">{{ currentPlayer?.name || 'Player' }}</span>
+                <span class="truncate max-w-[180px] sm:max-w-[220px]">{{ currentPlayer?.name || 'Player' }}</span>
                 <span class="text-xs flex-shrink-0 text-hot">{{ currentPlayer?.gender === 'male' ? '♂' : currentPlayer?.gender === 'female' ? '♀' : '' }}</span>
               </div>
             </div>
           </div>
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot/10 text-hot border border-hot/30 flex-shrink-0">
-            <Icon icon="mdi:head-question" class="w-3.5 h-3.5" />
-            <span>Round {{ roundCount }}</span>
-          </span>
         </div>
-      </div>
-
-      <!-- Game Title Card -->
-      <div ref="titleBlockRef" class="text-center mb-5 sm:mb-8">
-        <div class="eyebrow mb-3">Dilemma time</div>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-2 text-paper">
-          Would you <span class="text-gradient">rather</span>
-        </h1>
-        <p class="text-paper/55 text-sm font-medium">Make impossible choices.</p>
       </div>
 
       <!-- Main Question Card with Split Display -->

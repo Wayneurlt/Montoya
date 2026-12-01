@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom"
+    class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom"
   >
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
@@ -9,51 +9,28 @@
     <div
       class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10"
     >
-      <!-- Home Button & Info -->
-      <div ref="headerRowRef" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-6">
-        <div class="flex gap-2 w-full sm:w-auto">
-          <NuxtLink to="/" class="nav-chip flex-1 sm:flex-initial justify-center">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span>Home</span>
-          </NuxtLink>
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip flex-1 sm:flex-initial justify-center">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-        </div>
-
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-white/5 text-paper/80 border border-white/15 whitespace-nowrap">
-            <Icon icon="mdi:account-group" class="w-3.5 h-3.5" />
-            Family
-          </span>
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot/10 text-hot border border-hot/30 whitespace-nowrap">
-            Round {{ roundCount }}
-          </span>
-        </div>
-      </div>
-
-      <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-6 sm:mb-8">
-        <div class="eyebrow mb-3">
-          <Icon icon="mdi:drama-masks" class="w-4 h-4 text-hot" />
-          No talking allowed
-        </div>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
-          <span class="text-gradient">Charades</span>
-        </h1>
-        <p class="text-paper/55 text-sm font-medium px-2 max-w-md mx-auto">Act it out without speaking. Your team has to guess what you're acting.</p>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef">
+        <GameHeader accent="Charades" eyebrow="No talking allowed" subtitle="Act it out without speaking. Your team has to guess what you're acting.">
+          <template #meta>
+            <span class="badge-stamp bg-white/5 text-paper/80 border border-white/15">
+              <Icon icon="mdi:account-group" class="w-3.5 h-3.5" />
+              Family
+            </span>
+            <span class="badge-stamp bg-hot/10 text-hot border border-hot/30">Round {{ roundCount }}</span>
+          </template>
+        </GameHeader>
       </div>
 
       <!-- Current Actor -->
-      <div ref="turnBlockRef" class="card-poster p-4 sm:p-5 mb-6">
+      <div ref="turnBlockRef" class="card-poster p-3 sm:p-5 mb-4 sm:mb-6">
         <div class="flex items-center justify-center gap-4">
           <div class="avatar w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl">
             {{ (currentPlayer?.name || '?').charAt(0).toUpperCase() }}
           </div>
           <div class="text-left min-w-0">
             <div class="eyebrow !text-[10px]">Now acting</div>
-            <div class="text-2xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</div>
+            <div class="text-xl sm:text-3xl font-display font-extrabold text-paper truncate leading-tight">{{ currentPlayer?.name }}</div>
           </div>
         </div>
       </div>

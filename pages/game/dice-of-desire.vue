@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom"
+    class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom"
   >
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
@@ -81,52 +81,25 @@
 
     <!-- Game Board -->
     <div v-else class="max-w-3xl mx-auto p-1 sm:p-2 relative z-10">
-      <!-- Header with Home Button & Game Mode -->
-      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-5 sm:mb-6">
-        <div class="flex gap-2 min-w-0">
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-          <NuxtLink to="/" class="nav-chip" aria-label="Home">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span class="hidden sm:inline">Home</span>
-          </NuxtLink>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span
-            class="badge-stamp text-[10px] px-3 py-1.5 border"
-            :class="gameMode === 'free-for-all' ? 'border-hot/40 text-hot bg-hot/10' : 'border-volt/40 text-volt bg-volt/10'"
-          >
-            <Icon
-              :icon="gameMode === 'free-for-all' ? 'mdi:account-group' : 'mdi:heart'"
-              class="w-3.5 h-3.5"
-            />
-            <span class="hidden sm:inline">{{
-              gameMode === "free-for-all" ? "Free-for-All" : "Paired"
-            }}</span>
-            <span class="sm:hidden">{{
-              gameMode === "free-for-all" ? "FFA" : "Paired"
-            }}</span>
-          </span>
-          <span class="badge-stamp text-[10px] px-3 py-1.5 bg-hot text-white">Lv {{ gameLevel }}</span>
-        </div>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef">
+        <GameHeader before="Dice " accent="of" after=" Desire" eyebrow="Pass & play" subtitle="Roll for intimate commands.">
+          <template #meta>
+            <span
+              class="badge-stamp border"
+              :class="gameMode === 'free-for-all' ? 'border-hot/40 text-hot bg-hot/10' : 'border-volt/40 text-volt bg-volt/10'"
+            >
+              <Icon :icon="gameMode === 'free-for-all' ? 'mdi:account-group' : 'mdi:heart'" class="w-3.5 h-3.5" />
+              {{ gameMode === "free-for-all" ? "Free-for-All" : "Paired" }}
+            </span>
+            <span class="badge-stamp bg-hot text-white">Lv {{ gameLevel }}</span>
+          </template>
+        </GameHeader>
       </div>
-
-      <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-5 sm:mb-7">
-        <p class="eyebrow mb-3">Pass &amp; play</p>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 px-2 text-paper">
-          Dice <span class="text-gradient">of</span> Desire
-        </h1>
-        <p class="text-paper/55 text-sm sm:text-base px-2">Roll for intimate commands.</p>
-      </div>
-
       <!-- Player Status -->
       <div ref="turnBlockRef" class="card-poster overflow-hidden grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-5">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div class="avatar w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
+          <div class="avatar hidden sm:inline-flex w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
             {{ currentPlayer.name?.charAt(0)?.toUpperCase() }}
           </div>
           <div class="min-w-0">
@@ -150,7 +123,7 @@
               <span class="truncate">{{ targetPlayer.name }}</span>
             </p>
           </div>
-          <div class="avatar is-volt w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
+          <div class="avatar is-volt hidden sm:inline-flex w-10 h-10 sm:w-14 sm:h-14 text-lg sm:text-2xl">
             {{ targetPlayer.name?.charAt(0)?.toUpperCase() }}
           </div>
         </div>

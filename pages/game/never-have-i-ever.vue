@@ -1,35 +1,24 @@
 <template>
-  <div class="min-h-screen bg-nightlife text-paper p-3 sm:p-4 relative overflow-x-hidden overflow-y-auto safe-bottom">
+  <div class="min-h-screen bg-nightlife text-paper px-3 pt-2 pb-3 sm:p-4 relative overflow-x-clip safe-bottom">
     <!-- Background Icons Pattern -->
     <BackgroundIcons />
 
     <div class="max-w-4xl mx-auto relative z-10 pt-4 sm:pt-6 md:pt-8">
-      <!-- Header with Home Button -->
-      <div ref="headerRowRef" class="flex items-center justify-between gap-2 mb-6 sm:mb-8">
-        <div class="flex gap-2 min-w-0">
-          <NuxtLink to="/setup?step=game-selection" class="nav-chip" aria-label="Back">
-            <Icon icon="mdi:arrow-left" class="w-4 h-4" />
-            <span>Back</span>
-          </NuxtLink>
-          <NuxtLink to="/" class="nav-chip" aria-label="Home">
-            <Icon icon="mdi:home" class="w-4 h-4" />
-            <span class="hidden sm:inline">Home</span>
-          </NuxtLink>
-        </div>
-
-        <span class="badge-stamp text-[10px] px-3 py-1.5 border border-hot/40 text-hot bg-hot/10 shrink-0">
-          <Icon icon="mdi:fire" class="w-3.5 h-3.5" />
-          <span>Round {{ roundCount }}</span>
-        </span>
-      </div>
-
-      <!-- Game Title -->
-      <div ref="titleBlockRef" class="text-center mb-7 sm:mb-8">
-        <p class="eyebrow mb-3">{{ isMultiplayer ? 'Everyone votes' : 'Pass & play' }}</p>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[1] mb-3 text-paper">
-          Never have I <span class="text-gradient">ever</span>
-        </h1>
-        <p class="text-paper/55 text-sm sm:text-base">If you have, take a drink.</p>
+      <!-- Header: compact bar on phones, full title on sm+ -->
+      <div ref="headerRowRef">
+        <GameHeader
+          before="Never have I "
+          accent="ever"
+          :eyebrow="isMultiplayer ? 'Everyone votes' : 'Pass & play'"
+          subtitle="If you have, take a drink."
+        >
+          <template #meta>
+            <span class="badge-stamp border border-hot/40 text-hot bg-hot/10">
+              <Icon icon="mdi:fire" class="w-3.5 h-3.5" />
+              Round {{ roundCount }}
+            </span>
+          </template>
+        </GameHeader>
       </div>
 
       <!-- Main Question Card -->
