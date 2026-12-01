@@ -1,119 +1,149 @@
 <template>
   <div ref="rootRef" class="home min-h-screen bg-nightlife text-paper relative overflow-x-hidden">
-    <BackgroundIcons />
+    <div class="page-grain" aria-hidden="true" />
 
     <!-- ============================== NAV ============================== -->
-    <header class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex items-center justify-between">
+    <header class="relative z-20 max-w-6xl mx-auto px-5 sm:px-6 pt-5 sm:pt-7 flex items-center justify-between">
       <NuxtLink to="/" class="nav-logo intro-fade" aria-label="Montoya Games home">
-        <img src="/logo-light.png" alt="Montoya Games" width="813" height="192" class="h-9 sm:h-11 w-auto" />
+        <img src="/logo-light.png" alt="Montoya Games" width="813" height="192" class="h-8 sm:h-10 w-auto" />
       </NuxtLink>
-      <div class="flex items-center gap-2 intro-fade">
-        <button v-if="showInstallButton" type="button" class="nav-chip !min-h-[38px] !py-1.5 !text-xs" @click="handleInstallClick">
-          <Icon icon="mdi:cellphone-arrow-down" class="w-4 h-4" />
+      <nav class="flex items-center gap-5 sm:gap-7 intro-fade" aria-label="Main">
+        <button v-if="showInstallButton" type="button" class="nav-text hidden sm:inline-flex" @click="handleInstallClick">
           Install app
         </button>
-        <NuxtLink to="/lobby" class="nav-chip !min-h-[38px] !py-1.5 !text-xs">
-          <span class="live-dot" />
-          Join a room
-        </NuxtLink>
-      </div>
+        <NuxtLink to="/lobby" class="nav-text">Join a room <span aria-hidden="true" class="nav-arrow">→</span></NuxtLink>
+      </nav>
     </header>
 
     <!-- ============================== HERO ============================== -->
-    <section ref="heroRef" class="hero relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 lg:pt-16 pb-14 lg:pb-24">
-      <div class="grid lg:grid-cols-[1.3fr_1fr] gap-12 lg:gap-4 items-center">
-        <!-- Copy -->
-        <div class="text-center lg:text-left relative z-10">
-
-
+    <!-- One idea: the hero is a real card from the deck. Tap it, get another. -->
+    <section ref="heroRef" class="hero" :style="{ '--accent': heroCard.glow }">
+      <div class="relative max-w-6xl mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.3fr_0.7fr] gap-14 lg:gap-6 items-center">
+        <div class="text-left min-w-0">
           <h1 class="hero-title font-display" aria-label="Bad decisions. Dangerous memories.">
-            <span class="hero-line" aria-hidden="true"><span class="hero-word">Bad</span> <span class="hero-word">decisions.</span></span>
-            <span class="hero-line" aria-hidden="true"><span class="hero-word">Dangerous</span></span>
-            <span class="hero-line" aria-hidden="true"><span class="hero-word hero-accent">memories.</span></span>
+            <span class="hero-line" aria-hidden="true"><span class="hero-reveal">Bad decisions<span class="hero-dot">.</span></span></span>
+            <span class="hero-line" aria-hidden="true"><span class="hero-reveal">Dangerous</span></span>
+            <span class="hero-line" aria-hidden="true"><span class="hero-reveal">memories<span class="hero-dot">.</span></span></span>
           </h1>
 
-          <p class="intro-fade hero-sub">
-            Truth or dare, drinking games and bluffing games for your phone.
-            Pass one phone around the circle — or put everyone in the same room online.
+          <p class="hero-sub intro-fade">
+            Party games for one phone or a whole room. Truths you'll regret,
+            dares you'll retell, and a drink for anyone who bails.
           </p>
 
-          <div class="intro-fade mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-            <span v-magnetic="0.18" class="block sm:inline-block">
-              <NuxtLink to="/setup" class="btn btn-primary is-brand hero-cta" @click="punchScale($event.currentTarget)">
-                <Icon icon="mdi:cards-playing" class="w-5 h-5" />
-                Start playing
-                <span class="hero-cta-tag">1 phone</span>
-              </NuxtLink>
-            </span>
-            <span v-magnetic="0.18" class="block sm:inline-block">
-              <NuxtLink to="/lobby" class="btn btn-secondary hero-cta" @click="punchScale($event.currentTarget)">
-                <span class="live-dot" />
-                Play online
-                <Icon icon="mdi:arrow-right" class="w-4 h-4 opacity-60" />
-              </NuxtLink>
-            </span>
+          <div class="hero-actions intro-fade">
+            <NuxtLink to="/setup" class="hero-btn" @click="punchScale($event.currentTarget)">
+              Start a game
+              <span aria-hidden="true" class="hero-btn-arrow">→</span>
+            </NuxtLink>
+            <NuxtLink to="/lobby" class="hero-link">or play together on everyone's phone</NuxtLink>
           </div>
 
-          <ul class="intro-fade mt-7 flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-paper/55">
-            <li v-for="fact in heroFacts" :key="fact.text" class="inline-flex items-center gap-1.5">
-              <Icon :icon="fact.icon" class="w-4 h-4" :class="fact.tone" />
-              {{ fact.text }}
-            </li>
-          </ul>
+          <p class="hero-fine intro-fade">
+            <span class="whitespace-nowrap">Free on one phone</span> <span class="sep">/</span> <span class="whitespace-nowrap">No sign-up</span> <span class="sep">/</span> <span class="whitespace-nowrap">Online rooms KES {{ config.public.multiplayerPassAmount }} for {{ config.public.multiplayerPassHours }}h</span> <span class="sep">/</span> <span>18+</span>
+          </p>
         </div>
 
-        <!-- The table: a live hand of real prompt cards + a real die -->
-        <div
-          ref="stageRef"
-          class="stage"
-          aria-hidden="true"
-          @pointerenter="cyclePaused = true"
-          @pointerleave="cyclePaused = false"
-        >
-          <div class="stage-glow" />
-          <div class="stage-hand">
+        <div class="deck-wrap intro-card min-w-0">
+          <!-- Coloured light from the card on top of the deck -->
+          <div class="deck-light" aria-hidden="true" />
+          <div
+            ref="deckRef"
+            class="deck"
+            role="group"
+            aria-roledescription="card deck"
+            :aria-label="`Sample deck, one card from each of ${heroPool.length} games`"
+            @pointerenter="heroHover = true"
+            @pointerleave="heroHover = false"
+          >
+            <!-- Every card stays mounted; its slot (top, fanned left, fanned right,
+                 hidden) comes from the deck order, so moves animate smoothly. -->
             <div
-              v-for="(card, i) in handCards"
-              :key="i"
-              class="hand-card"
-              :class="card.tone"
+              v-for="(c, i) in heroPool"
+              :key="c.game"
+              class="paper"
+              :class="slotClass(i)"
+              :data-card="i"
+              :style="cardStyle(c)"
+              :role="slotOf(i) < 3 ? 'button' : undefined"
+              :tabindex="slotOf(i) === 0 ? 0 : -1"
+              :aria-hidden="slotOf(i) < 3 ? undefined : 'true'"
+              :aria-label="slotOf(i) === 0
+                ? `${c.game}: ${c.text}. Swipe or tap to deal the next card.`
+                : slotOf(i) < 3 ? `Bring ${c.game} to the front` : undefined"
+              @pointerdown="onCardDown($event, i)"
+              @pointermove="onCardMove($event)"
+              @pointerup="onCardUp($event, i)"
+              @pointercancel="onCardCancel()"
+              @keydown.enter.prevent="slotOf(i) === 0 && throwCard(1, -0.3)"
+              @keydown.space.prevent="slotOf(i) === 0 && throwCard(1, -0.3)"
             >
-              <div class="hand-card-top">
-                <span class="hand-card-game">
-                  <Icon :icon="card.icon" class="w-3.5 h-3.5" />
-                  {{ card.game }}
-                </span>
-                <span class="hand-card-heat">{{ card.heat }}</span>
-              </div>
-              <p class="hand-card-text font-display">{{ card.text }}</p>
-              <div class="hand-card-foot">
-                <span class="font-brand font-extrabold">M</span>
-                <span>Montoya</span>
-              </div>
+              <Icon :icon="c.icon" class="paper-emblem" />
+              <span class="paper-corner paper-tl"><b>{{ c.code }}</b><i>{{ c.suit }}</i></span>
+              <span class="paper-corner paper-tr"><b>{{ c.code }}</b><i>{{ c.suit }}</i></span>
+              <span class="paper-corner paper-br"><b>{{ c.code }}</b><i>{{ c.suit }}</i></span>
+              <span class="paper-game">
+                <span class="paper-game-icon"><Icon :icon="c.icon" /></span>
+                {{ c.game }}
+              </span>
+              <span class="paper-text">{{ c.text }}</span>
+              <span class="paper-foot">
+                <span class="font-brand">Montoya</span>
+                <span>{{ c.family ? 'Family' : '18+' }}</span>
+              </span>
             </div>
           </div>
 
-          <div class="stage-die">
-            <RollingDie
-              ref="heroDieRef"
-              :faces="DIE_FACES"
-              label="Action"
-              tone="volt"
-              size="clamp(64px, 15vw, 84px)"
-              from="left"
-              :sound="false"
-              :detail="5"
-              @tap="rollHeroDie"
-            />
+          <!-- Dice of Desire is played with dice, so its dice sit on the table in front of the deck. -->
+          <div class="table-dice">
+            <button
+              type="button"
+              class="table-dice-pair"
+              :aria-label="`Dice of Desire: ${diceText}. Roll the dice.`"
+              @click="onDiceTap"
+            >
+              <RollingDie
+                ref="bodyDieRef"
+                :faces="HERO_BODY"
+                :value="diceRoll.body"
+                label="Where"
+                tone="hot"
+                size="clamp(46px, 11vw, 62px)"
+                from="left"
+                :sound="false"
+                :detail="5"
+              />
+              <RollingDie
+                ref="actionDieRef"
+                :faces="HERO_ACTIONS"
+                :value="diceRoll.action"
+                label="Do"
+                tone="volt"
+                size="clamp(46px, 11vw, 62px)"
+                from="right"
+                :sound="false"
+                :detail="5"
+              />
+            </button>
+            <div class="table-dice-copy">
+              <span class="table-dice-game">Dice of Desire</span>
+              <span class="table-dice-result" aria-live="polite">{{ diceText }}</span>
+              <span class="table-dice-hint">{{ canShake ? 'Shake your phone or tap to roll' : 'Tap the dice to roll' }}</span>
+            </div>
           </div>
 
-          <span class="stage-chip stage-chip-a"><Icon icon="mdi:fire" class="w-4 h-4 text-hot" /> Spicy mode</span>
-          <span class="stage-chip stage-chip-b"><Icon icon="mdi:glass-cocktail" class="w-4 h-4 text-volt" /> +2 sips</span>
+          <p class="deck-hint intro-fade" aria-live="polite">
+            <em>{{ heroCard.game }}</em>
+            <span class="deck-hint-sep" aria-hidden="true">·</span>
+            <span aria-hidden="true">{{ hasFinePointer ? 'drag, tap or pick a card' : 'swipe, tap or pick a card' }}</span>
+          </p>
+          <NuxtLink :to="`/setup?game=${heroCard.slug}`" class="deck-play intro-fade">
+            Play {{ heroCard.game }} <span aria-hidden="true">→</span>
+          </NuxtLink>
         </div>
       </div>
-
-      <div ref="bigMarkRef" class="hero-bigmark font-brand" aria-hidden="true">MONTOYA</div>
     </section>
+
     <!-- ============================== MARQUEE ============================== -->
     <section class="relative z-10 py-6 sm:py-10 select-none" aria-hidden="true">
       <div class="marquee-band -rotate-2">
@@ -360,16 +390,13 @@ import ScrollTrigger from "gsap/ScrollTrigger";
 import { useAnalytics } from "~/composables/useAnalytics";
 import { useGameStore } from "~/stores/game";
 import { punchScale } from "~/composables/useGameAnimations";
-import { ACTIONS } from "~/utils/diceOfDesire";
+import { describeRoll } from "~/utils/diceOfDesire";
 
 const { trackPageView, trackGameSelection } = useAnalytics();
 const gameStore = useGameStore();
 
 const rootRef = ref(null);
 const heroRef = ref(null);
-const stageRef = ref(null);
-const bigMarkRef = ref(null);
-const heroDieRef = ref(null);
 const marqueeARef = ref(null);
 const marqueeBRef = ref(null);
 const demoCardRef = ref(null);
@@ -398,17 +425,6 @@ const steps = [
 
 const config = useRuntimeConfig();
 const year = new Date().getFullYear();
-
-const heroFacts = [
-  { icon: "mdi:cards-outline", text: `${games.length} games`, tone: "text-hot" },
-  { icon: "mdi:account-off-outline", text: "No sign-up", tone: "text-aqua" },
-  { icon: "mdi:cellphone", text: "Pass & play is free", tone: "text-volt" },
-  {
-    icon: "mdi:earth",
-    text: `Online rooms from KES ${config.public.multiplayerPassAmount}/${config.public.multiplayerPassHours}h`,
-    tone: "text-iris",
-  },
-];
 
 // ---------------------------------------------------------------- draw-a-card demo
 const heatLevels = [
@@ -439,20 +455,100 @@ const drawing = ref(false);
 const promptIndex = ref(0);
 const currentPrompt = computed(() => samplePrompts[heat.value][promptIndex.value]);
 
-// ---------------------------------------------------------------- hero table
-// A live hand of three real prompt cards. Every few seconds the front card is
-// flicked to the back of the hand (the same "back to the bottom of the deck"
-// idea as the games), and picks up the next prompt while it's hidden.
-const DIE_FACES = ACTIONS;
-// Alternate mild / spicy so the hand never shows two of the same heat in a row.
-const heroPool = samplePrompts.mild.flatMap((p, i) => [
-  { ...p, heat: "Mild" },
-  ...(samplePrompts.spicy[i] ? [{ ...samplePrompts.spicy[i], heat: "Spicy" }] : []),
-]);
-const toneFor = (p) => (p.heat === "Spicy" ? "is-hot" : "is-volt");
-let poolCursor = 3;
-const handCards = ref(heroPool.slice(0, 3).map((p) => ({ ...p, tone: toneFor(p) })));
-const cyclePaused = ref(false);
+// ---------------------------------------------------------------- hero card
+// One card from each of the nine games, dealt in an order that mixes the
+// party games with the family ones. Red suits = 18+, black = family.
+const heroPool = [
+  { game: "Truth or Dare", slug: "truth-or-dare", code: "TD", suit: "♥", icon: "mdi:cards-heart", bg: "#ff3d71", fg: "#ffffff", text: "Truth: who here have you secretly had a crush on?" },
+  { game: "Imposter", slug: "imposter", code: "IM", suit: "♠", icon: "mdi:account-question", bg: "#1f1b29", fg: "#f3ede2", glow: "#8f7bff", family: true, text: "Everyone got the word “beach”. One of you didn't. Who's bluffing?" },
+  { game: "Do or Drink", slug: "do-or-drink", code: "DD", suit: "♦", icon: "mdi:glass-cocktail", bg: "#ffb547", fg: "#1a1208", text: "Read your last DM out loud — or finish your drink." },
+  { game: "Charades", slug: "charades", code: "CH", suit: "♣", icon: "mdi:human-handsup", bg: "#33c4b3", fg: "#08201d", family: true, text: "Act out: a cat on its first day at work. No words." },
+  { game: "Never Have I Ever", slug: "never-have-i-ever", code: "NH", suit: "♥", icon: "mdi:hand-back-right", bg: "#7c4dff", fg: "#ffffff", text: "Never have I ever kissed someone in this room." },
+  { game: "Mr. White", slug: "mr-white", code: "MW", suit: "♠", icon: "mdi:incognito", bg: "#f6f3ec", fg: "#15121b", glow: "#c9c2ff", family: true, text: "Everyone knows the word except you. Describe it anyway." },
+  { game: "Most Likely To", slug: "most-likely-to", code: "ML", suit: "♦", icon: "mdi:account-group-outline", bg: "#ff7444", fg: "#1c0d06", text: "Who's most likely to text their ex tonight?" },
+  { game: "Would You Rather", slug: "would-you-rather", code: "WR", suit: "♦", icon: "mdi:scale-balance", bg: "#2f6bff", fg: "#ffffff", text: "Would you rather your parents see your search history or your DMs?" },
+].map((c) => ({ ...c, glow: c.glow ?? c.bg }));
+/** Each game is printed on its own colour of card stock. */
+const cardStyle = (c) => ({ "--card-bg": c.bg, "--card-fg": c.fg });
+// The deck is an order of pool indexes; position 0 is the top card.
+const deckOrder = ref(heroPool.map((_, i) => i));
+const heroCard = computed(() => heroPool[deckOrder.value[0]]);
+const slotOf = (cardIndex) => deckOrder.value.indexOf(cardIndex);
+const slotClass = (cardIndex) => {
+  const slot = slotOf(cardIndex);
+  return slot < 3 ? [`slot-${slot}`, { "is-top": slot === 0 }] : ["slot-hidden"];
+};
+const heroHover = ref(false);
+const hasFinePointer = ref(true);
+const deckRef = ref(null);
+const cardEl = (cardIndex) => deckRef.value?.querySelector(`[data-card="${cardIndex}"]`);
+
+// Dice of Desire: a gentle subset of the real dice for the public landing page.
+const HERO_BODY = ["Lips", "Neck", "Ear", "Hips", "Thighs", "Your Choice"];
+const HERO_ACTIONS = ["Kiss", "Nibble", "Whisper to", "Caress", "Blow On", "Tease"];
+const diceRoll = ref({ body: "Neck", action: "Kiss" });
+const diceText = computed(() => describeRoll(diceRoll.value.action, diceRoll.value.body));
+const bodyDieRef = ref(null);
+const actionDieRef = ref(null);
+const canShake = ref(false);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+let diceRolling = false;
+
+function rollHeroDice() {
+  if (diceRolling) return;
+  const next = { body: pick(HERO_BODY), action: pick(HERO_ACTIONS) };
+  const body = bodyDieRef.value;
+  const action = actionDieRef.value;
+  if (!body?.roll || !action?.roll || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    diceRoll.value = next;
+    return;
+  }
+  diceRolling = true;
+  navigator.vibrate?.(30);
+  // Update the sentence once both dice have landed.
+  Promise.all([body.roll(next.body), action.roll(next.action, { delay: 0.08 })]).then(() => {
+    diceRoll.value = next;
+    diceRolling = false;
+  });
+}
+
+// ---- shake to roll (phones)
+let motionOn = false;
+let lastShake = 0;
+let lastAccel = null;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x == null) return;
+  if (lastAccel) {
+    // A sharp change in acceleration on any axis = a shake.
+    const jolt = Math.abs(a.x - lastAccel.x) + Math.abs(a.y - lastAccel.y) + Math.abs(a.z - lastAccel.z);
+    const now = Date.now();
+    if (jolt > 28 && now - lastShake > 1300 && heroInView && !document.hidden) {
+      lastShake = now;
+      rollHeroDice();
+    }
+  }
+  lastAccel = { x: a.x, y: a.y, z: a.z };
+}
+function startShake() {
+  if (motionOn) return;
+  motionOn = true;
+  window.addEventListener("devicemotion", onMotion);
+}
+/** iOS only shares motion after the user grants it, and only from a tap. */
+async function enableShakeFromTap() {
+  const DME = window.DeviceMotionEvent;
+  if (motionOn || !DME || typeof DME.requestPermission !== "function") return;
+  try {
+    if ((await DME.requestPermission()) === "granted") startShake();
+  } catch {
+    /* declined: tapping still rolls */
+  }
+}
+function onDiceTap() {
+  enableShakeFromTap();
+  rollHeroDice();
+}
 
 function nextIndex() {
   const n = samplePrompts[heat.value].length;
@@ -531,132 +627,125 @@ async function handleInstallClick() {
 
 // ---------------------------------------------------------------- motion
 let ctx = null;
-let onPointer = null;
 
-// Resting positions in the hand: front, middle, back.
-const SLOTS = [
-  { x: 0, y: 0, rotation: -3, scale: 1, zIndex: 3 },
-  { x: -36, y: -18, rotation: -13, scale: 0.95, zIndex: 2 },
-  { x: 32, y: -30, rotation: 9, scale: 0.9, zIndex: 1 },
-];
-let handOrder = [0, 1, 2]; // DOM index of the card in each slot
-let cycleCall = null;
-let cycling = false;
 let heroInView = true;
+let heroTimer = null;
 
-function handEls() {
-  return stageRef.value ? Array.from(stageRef.value.querySelectorAll(".hand-card")) : [];
+let throwing = false;
+let drag = null;
+const reduceMotionNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Throw the top card off the deck in direction (dx, dy); it goes to the bottom and the next card rises. */
+async function throwCard(dx, dy) {
+  if (throwing) return;
+  scheduleDeal(); // any deal resets the auto-deal clock
+  const topIndex = deckOrder.value[0];
+  const el = cardEl(topIndex);
+  const toBottom = () => (deckOrder.value = [...deckOrder.value.slice(1), topIndex]);
+  if (!el || reduceMotionNow()) {
+    toBottom();
+    return;
+  }
+  throwing = true;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = dx / len;
+  const ny = dy / len;
+  await gsap.to(el, {
+    x: `+=${nx * 620}`,
+    y: `+=${ny * 520 - 60}`,
+    rotation: `+=${nx * 38 + (Math.random() * 10 - 5)}`,
+    opacity: 0,
+    duration: 0.5,
+    ease: "power2.in",
+  });
+  toBottom();
+  await nextTick();
+  // Back in the pile (hidden), ready to come round again.
+  gsap.set(el, { clearProps: "x,y,rotation,opacity" });
+  throwing = false;
 }
 
-function placeHand() {
-  const els = handEls();
-  handOrder.forEach((domIndex, slot) => els[domIndex] && gsap.set(els[domIndex], { ...SLOTS[slot], opacity: 1 }));
+/** Pull a card from behind and put it on top of the deck. */
+function bringToFront(cardIndex) {
+  if (throwing || slotOf(cardIndex) <= 0) return;
+  scheduleDeal();
+  deckOrder.value = [cardIndex, ...deckOrder.value.filter((i) => i !== cardIndex)];
+  const el = cardEl(cardIndex);
+  // A little lift, as if it's slid out of the fan and dropped on top.
+  if (el && !reduceMotionNow()) gsap.fromTo(el, { y: -34 }, { y: 0, duration: 0.55, ease: "back.out(1.8)" });
+}
+
+function onCardDown(e, cardIndex) {
+  if (throwing || e.button > 0 || slotOf(cardIndex) !== 0) return;
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, dy: 0 };
+  e.currentTarget.setPointerCapture(e.pointerId);
+  gsap.killTweensOf(e.currentTarget);
+}
+function onCardMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.dx = e.clientX - drag.x0;
+  drag.dy = e.clientY - drag.y0;
+  // The card follows the finger and leans the way it's pulled, like holding a real card by its edge.
+  gsap.set(e.currentTarget, { x: drag.dx, y: drag.dy, rotation: drag.dx * 0.07 });
+}
+function onCardUp(e, cardIndex) {
+  const slot = slotOf(cardIndex);
+  if (slot > 0) {
+    // Clicked a card fanned out behind: bring it to the front.
+    if (slot < 3) bringToFront(cardIndex);
+    return;
+  }
+  if (!drag || e.pointerId !== drag.id) return;
+  const { dx, dy, t0 } = drag;
+  drag = null;
+  const dist = Math.hypot(dx, dy);
+  const speed = dist / Math.max(performance.now() - t0, 1); // px per ms
+  if (dist < 8) throwCard(1, -0.35); // a tap deals the next card
+  else if (dist > 90 || speed > 0.55) throwCard(dx, dy);
+  else springBack(e.currentTarget);
+}
+function onCardCancel() {
+  const el = cardEl(deckOrder.value[0]);
+  if (el) springBack(el);
+  drag = null;
+}
+function springBack(el) {
+  gsap.to(el, { x: 0, y: 0, rotation: 0, duration: 0.7, ease: "elastic.out(1, 0.55)" });
+}
+
+let dealDirection = 1;
+function scheduleDeal() {
+  clearTimeout(heroTimer);
+  heroTimer = setTimeout(() => {
+    // Skip a beat while hovered, dragged, off-screen or in a background tab.
+    if (!heroHover.value && !drag && heroInView && !document.hidden) {
+      dealDirection *= -1;
+      throwCard(dealDirection, -0.45);
+    } else {
+      scheduleDeal();
+    }
+  }, 7000);
 }
 
 function runIntro(reduceMotion) {
   const root = rootRef.value;
-  const words = root.querySelectorAll(".hero-word");
+  const lines = root.querySelectorAll(".hero-reveal");
   const fades = root.querySelectorAll(".intro-fade");
-  const chips = root.querySelectorAll(".stage-chip");
-  const cards = handEls();
+  const card = root.querySelector(".intro-card");
 
   if (reduceMotion) {
-    gsap.set([words, fades, chips], { opacity: 1, y: 0, yPercent: 0, rotateX: 0, scale: 1 });
-    placeHand();
+    gsap.set([lines, fades, card], { opacity: 1, yPercent: 0, y: 0, rotation: 0 });
     return;
   }
 
-  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-  tl.fromTo(
-    words,
-    { yPercent: 110, rotateX: -55, opacity: 0 },
-    { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.1, stagger: 0.09 },
-    0.1
-  )
-    .fromTo(fades, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, 0.45);
-
-  // Deal the hand in from off-table, back card first.
-  [...handOrder].reverse().forEach((domIndex, k) => {
-    const slot = SLOTS[handOrder.indexOf(domIndex)];
-    tl.fromTo(
-      cards[domIndex],
-      { x: 260, y: 180, rotation: 38, scale: 0.85, opacity: 0, zIndex: slot.zIndex },
-      { ...slot, opacity: 1, duration: 1.05, ease: "power4.out" },
-      0.35 + k * 0.13
-    );
-  });
-
-  tl.fromTo(chips, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2.2)", stagger: 0.12 }, 1.15)
-    .add(() => rollHeroDie(), 0.9)
-    // Registered with the gsap context so the idle loops are reverted on unmount.
-    .add(() => (ctx ? ctx.add(startIdle) : startIdle()), 1.6);
-}
-
-function rollHeroDie() {
-  const die = heroDieRef.value;
-  if (!die || die.isRolling?.()) return;
-  die.roll(DIE_FACES[Math.floor(Math.random() * DIE_FACES.length)]);
-}
-
-/** Flick the front card to the back of the hand; the others move up. */
-function cycleHand() {
-  const els = handEls();
-  if (cycling || els.length !== 3) return;
-  cycling = true;
-  const [front, mid, back] = handOrder;
-  const frontEl = els[front];
   gsap
-    .timeline({ onComplete: () => (cycling = false) })
-    // Front card is flicked off to the side…
-    .to(frontEl, { x: 230, y: -50, rotation: 26, scale: 0.92, duration: 0.42, ease: "power2.in" }, 0)
-    // …picks up the next prompt while it's out of view, and slides in at the back.
-    .add(() => {
-      const next = heroPool[poolCursor++ % heroPool.length];
-      handCards.value[front] = { ...next, tone: toneFor(next) };
-      gsap.set(frontEl, { zIndex: SLOTS[2].zIndex });
-    }, 0.42)
-    .to(frontEl, { ...SLOTS[2], duration: 0.6, ease: "power3.out" }, 0.42)
-    // The other two step forward.
-    .add(() => {
-      gsap.set(els[mid], { zIndex: SLOTS[0].zIndex });
-      gsap.set(els[back], { zIndex: SLOTS[1].zIndex });
-    }, 0.18)
-    .to(els[mid], { ...SLOTS[0], zIndex: SLOTS[0].zIndex, duration: 0.6, ease: "power3.out" }, 0.18)
-    .to(els[back], { ...SLOTS[1], zIndex: SLOTS[1].zIndex, duration: 0.6, ease: "power3.out" }, 0.26);
-  handOrder = [mid, back, front];
+    .timeline({ defaults: { ease: "expo.out" } })
+    .fromTo(lines, { yPercent: 105, opacity: 1 }, { yPercent: 0, duration: 1.1, stagger: 0.1 }, 0.1)
+    .fromTo(card, { y: 120, rotation: 14, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: "power4.out" }, 0.35)
+    .fromTo(fades, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.07 }, 0.55)
+    .add(() => scheduleDeal(), 1.2);
 }
 
-function scheduleCycle() {
-  cycleCall?.kill();
-  cycleCall = gsap.delayedCall(4.2, () => {
-    // Skip a beat (but keep the rhythm) while hovered, off-screen or hidden.
-    if (!cyclePaused.value && heroInView && !document.hidden) cycleHand();
-    scheduleCycle();
-  });
-}
-
-function startIdle() {
-  // Gentle float on the chips and the whole hand.
-  rootRef.value.querySelectorAll(".stage-chip").forEach((chip, i) => {
-    gsap.to(chip, { y: i ? 10 : -10, duration: 2.6 + i * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
-  });
-  const hand = stageRef.value?.querySelector(".stage-hand");
-  if (hand) gsap.to(hand, { y: -8, rotation: 0.8, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
-
-  // Hand leans toward the pointer on desktop.
-  if (window.matchMedia("(pointer: fine)").matches && hand) {
-    const rx = gsap.quickTo(hand, "rotationY", { duration: 1, ease: "power3.out" });
-    const ry = gsap.quickTo(hand, "rotationX", { duration: 1, ease: "power3.out" });
-    gsap.set(hand, { transformPerspective: 1100 });
-    onPointer = (e) => {
-      rx((e.clientX / window.innerWidth - 0.5) * 14);
-      ry((0.5 - e.clientY / window.innerHeight) * 10);
-    };
-    window.addEventListener("pointermove", onPointer, { passive: true });
-  }
-
-  scheduleCycle();
-}
 const speed = { value: 1 };
 let speedDecay = null;
 
@@ -689,32 +778,23 @@ function startMarquees(reduceMotion) {
   });
 }
 
-function startScrollEffects(reduceMotion) {
+function startScrollEffects() {
   if (!heroRef.value) return;
-  // Pause the hand when the hero is off-screen.
+  // Stop auto-flipping the hero card once it's scrolled away.
   ScrollTrigger.create({
     trigger: heroRef.value,
     start: "top bottom",
     end: "bottom top",
     onToggle: (self) => (heroInView = self.isActive),
   });
-  // Parallax only on desktop (mouse) — on phones it forces the whole table to
-  // re-composite on every scroll frame for an effect nobody notices there.
-  if (reduceMotion || !window.matchMedia("(pointer: fine)").matches) return;
-  // Parallax: the table lifts away, the giant wordmark slides.
-  gsap.to(stageRef.value, {
-    y: -70,
-    ease: "none",
-    scrollTrigger: { trigger: heroRef.value, start: "top top", end: "bottom top", scrub: true },
-  });
-  gsap.fromTo(
-    bigMarkRef.value,
-    { xPercent: 4 },
-    { xPercent: -14, ease: "none", scrollTrigger: { trigger: heroRef.value, start: "top top", end: "bottom top", scrub: true } }
-  );
 }
 onMounted(() => {
   isIOS.value = /iphone|ipad|ipod/i.test(navigator.userAgent) && !("MSStream" in window);
+  hasFinePointer.value = window.matchMedia("(pointer: fine)").matches;
+  // Shake-to-roll on phones. Android allows it straight away; iOS asks on the first dice tap.
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  canShake.value = coarse && "DeviceMotionEvent" in window;
+  if (canShake.value && typeof window.DeviceMotionEvent.requestPermission !== "function") startShake();
   isStandalone.value =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
@@ -730,15 +810,14 @@ onMounted(() => {
   ctx = gsap.context(() => {
     runIntro(reduceMotion);
     startMarquees(reduceMotion);
-    startScrollEffects(reduceMotion);
+    startScrollEffects();
   }, rootRef.value);
 });
 
 onBeforeUnmount(() => {
-  cycleCall?.kill();
-  if (rootRef.value) gsap.killTweensOf(rootRef.value.querySelectorAll(".hand-card, .stage-chip, .stage-hand"));
+  clearTimeout(heroTimer);
+  window.removeEventListener("devicemotion", onMotion);
   ctx?.revert();
-  if (onPointer) window.removeEventListener("pointermove", onPointer);
 });
 </script>
 
@@ -746,10 +825,8 @@ onBeforeUnmount(() => {
 /* Hide intro targets until GSAP plays them (avoids a flash of the final
    state on first paint). Reduced-motion users never get them hidden. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-word,
   .intro-fade,
-  .hand-card,
-  .stage-chip {
+  .intro-card {
     opacity: 0;
     /* Failsafe: if JS is slow or fails, reveal anyway. The GSAP intro has
        finished (~2s) before this fires, so it never fights the animation. */
@@ -773,254 +850,433 @@ onBeforeUnmount(() => {
   box-shadow: 0 8px 24px -8px rgba(255, 45, 111, 0.7);
 }
 
-/* ---------- hero copy ---------- */
+/* ---------- nav ---------- */
+.nav-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(247, 243, 255, 0.72);
+  transition: color 0.2s ease;
+}
+.nav-text:hover { color: var(--color-paper); }
+.nav-arrow { transition: translate 0.3s var(--ease-spring); }
+.nav-text:hover .nav-arrow { translate: 3px 0; }
+
+/* ---------- hero ---------- */
+.hero {
+  --ink: #15121b;
+  --paper: #f3ede2;
+  --pink: #ff2d6f;
+  position: relative;
+  z-index: 10;
+  padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(3.5rem, 8vw, 6.5rem);
+  /* One light source: a warm lamp over the table where the card sits. */
+  background: radial-gradient(60% 55% at 74% 52%, rgba(255, 45, 111, 0.09), transparent 70%);
+}
+.page-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
 .hero-title {
-  margin-top: 0;
-  font-size: clamp(3rem, 11.5vw, 5.6rem);
+  font-size: clamp(2.9rem, 12.4vw, 5.9rem);
   font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  perspective: 700px;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  color: var(--color-paper);
 }
 .hero-line {
   display: block;
   overflow: hidden;
-  padding: 0.04em 0.02em 0.1em;
-  margin-bottom: -0.1em;
+  /* room for descenders inside the reveal mask */
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
 }
-.hero-word {
+.hero-reveal {
   display: inline-block;
-  transform-origin: 50% 100%;
   will-change: transform;
 }
-/* The editorial accent: a light italic serif against the heavy grotesque. */
-.hero-accent {
-  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  font-size: 1.14em;
-  padding-right: 0.08em;
-  background: var(--grad-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.hero-sub {
-  margin: 1.4rem auto 0;
-  max-width: 34rem;
-  font-size: clamp(1rem, 2.4vw, 1.15rem);
-  line-height: 1.6;
-  color: rgba(247, 243, 255, 0.6);
-}
+.hero-dot { color: var(--pink); }
 @media (min-width: 1024px) {
-  .hero-sub {
-    margin-left: 0;
-  }
-}
-.hero-cta {
-  width: auto;
-  min-width: 13rem;
-  padding-inline: 1.6rem;
-}
-@media (max-width: 639px) {
-  .hero-cta {
-    width: 100%;
-  }
-}
-.hero-cta-tag {
-  margin-left: 0.15rem;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  .hero-title { font-size: min(6.3vw, 6rem); }
+  .hero-line { white-space: nowrap; }
 }
 
-/* ---------- the table ---------- */
-.stage {
-  position: relative;
-  height: clamp(380px, 98vw, 540px);
-  max-width: 520px;
-  margin: 0 auto;
-  width: 100%;
+.hero-sub {
+  margin-top: clamp(1.4rem, 3vw, 2rem);
+  max-width: 30rem;
+  font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+  line-height: 1.55;
+  color: rgba(247, 243, 255, 0.66);
 }
-.stage-glow {
+
+.hero-actions {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 14px 30px -14px rgba(255, 45, 111, 0.9);
+  transition: background-color 0.2s ease, translate 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+.hero-btn:hover {
+  background: #ff4a83;
+  translate: 0 -2px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 20px 36px -14px rgba(255, 45, 111, 1);
+}
+.hero-btn:active { translate: 0 1px; }
+.hero-btn-arrow { transition: translate 0.3s var(--ease-spring); }
+.hero-btn:hover .hero-btn-arrow { translate: 4px 0; }
+.hero-link {
+  font-weight: 600;
+  color: rgba(247, 243, 255, 0.75);
+  text-decoration: underline;
+  text-decoration-color: rgba(247, 243, 255, 0.25);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+.hero-link:hover {
+  color: var(--color-paper);
+  text-decoration-color: var(--pink);
+}
+@media (max-width: 639.98px) {
+  .hero-actions { flex-direction: column; align-items: stretch; text-align: center; }
+  .hero-btn { justify-content: center; }
+}
+
+.hero-fine {
+  margin-top: 2rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  color: rgba(247, 243, 255, 0.42);
+}
+.hero-fine .sep {
+  margin: 0 0.2rem;
+  color: rgba(247, 243, 255, 0.2);
+}
+
+/* ---------- the card ---------- */
+.deck-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.deck {
+  position: relative;
+  z-index: 1;
+  /* Phones: modest, so the card doesn't take over the first screen. */
+  width: min(54vw, 220px);
+  aspect-ratio: 5 / 7;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 640px) {
+  .deck { width: min(66vw, 340px); }
+}
+
+/* Coloured light spilling from the top card onto the table. */
+.deck-light {
   position: absolute;
-  inset: 8% 6% 4%;
+  z-index: 0;
+  left: 50%;
+  top: 46%;
+  width: min(120vw, 620px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
   border-radius: 50%;
-  background:
-    radial-gradient(closest-side, rgba(255, 45, 111, 0.35), transparent 70%),
-    radial-gradient(closest-side at 70% 70%, rgba(139, 92, 246, 0.3), transparent 70%);
-  filter: blur(30px);
+  background: var(--accent, var(--pink));
+  opacity: 0.2;
+  filter: blur(90px);
+  transition: background-color 0.9s ease;
   pointer-events: none;
 }
-.stage-hand {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(212px, 58vw, 292px);
-  aspect-ratio: 3 / 4.1;
-  translate: -50% -48%;
+.deck-wrap { position: relative; }
+
+/* Slots: 0 = top card, 1 = fanned left behind it, 2 = fanned right. Uses the
+   individual rotate/translate/scale properties so GSAP's drag transform on the
+   top card composes with them instead of fighting them. */
+.paper {
+  transform-origin: 50% 100%;
+  transition:
+    rotate 0.55s var(--ease-spring),
+    translate 0.55s var(--ease-spring),
+    scale 0.55s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
-.hand-card {
+.paper.slot-0 {
+  z-index: 3;
+  rotate: -2deg;
+  cursor: grab;
+  touch-action: pan-y; /* horizontal swipes deal cards; vertical still scrolls the page */
+  user-select: none;
+}
+.paper.slot-0:active { cursor: grabbing; }
+.paper.slot-0:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 8px; }
+.paper.slot-1 { z-index: 2; rotate: -11deg; translate: -4% 2%; scale: 0.98; }
+.paper.slot-2 { z-index: 1; rotate: 9deg; translate: 4% 3%; scale: 0.96; }
+.deck:hover .paper.slot-0 { rotate: 0deg; translate: 0 -6px; }
+.deck:hover .paper.slot-1 { rotate: -15deg; translate: -7% 1%; }
+.deck:hover .paper.slot-2 { rotate: 13deg; translate: 7% 2%; }
+/* Back cards only show their outer corner. */
+.paper.slot-1 .paper-tr,
+.paper.slot-2 .paper-tl,
+.paper.slot-0 .paper-tr { display: none; }
+.paper.slot-1 .paper-emblem,
+.paper.slot-2 .paper-emblem { opacity: 0.2; }
+
+/* Cards waiting in the pile: tucked behind, out of sight. */
+.paper.slot-hidden {
+  z-index: 0;
+  opacity: 0;
+  scale: 0.88;
+  translate: 0 4%;
+  pointer-events: none;
+  transition: opacity 0.35s ease, rotate 0.55s var(--ease-spring), translate 0.55s var(--ease-spring), scale 0.55s var(--ease-spring);
+}
+/* Fanned cards behind the top one are clickable (brings them to the front)
+   and only show their outer corner; the face fades in when they reach the top. */
+.paper.slot-1,
+.paper.slot-2 { cursor: pointer; }
+.paper .paper-game,
+.paper .paper-text,
+.paper .paper-foot,
+.paper .paper-br { transition: opacity 0.3s ease; }
+.paper:not(.slot-0) .paper-game,
+.paper:not(.slot-0) .paper-text,
+.paper:not(.slot-0) .paper-foot,
+.paper:not(.slot-0) .paper-br { opacity: 0; }
+.deck:hover .paper.slot-1:hover { translate: -10% -1%; }
+.deck:hover .paper.slot-2:hover { translate: 10% 0; }
+
+/* Dice of Desire: its dice lie on the table in front of the deck. */
+.table-dice {
+  position: relative;
+  z-index: 4;
+  margin-top: 2.4rem;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 1rem 0.55rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(14, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+}
+.table-dice-pair {
+  display: flex;
+  gap: 0.35rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.table-dice-pair:focus-visible { outline: 2px solid var(--accent, var(--pink)); outline-offset: 4px; border-radius: 12px; }
+.table-dice-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.table-dice-game {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff5c8a;
+}
+.table-dice-result {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--color-paper);
+}
+.table-dice-hint {
+  font-size: 0.68rem;
+  color: rgba(247, 243, 255, 0.45);
+}
+
+.deck-play {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--accent, var(--pink));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.9s ease;
+}
+.deck-play span { display: inline-block; transition: translate 0.3s var(--ease-spring); }
+.deck-play:hover span { translate: 3px 0; }
+
+/* Headline full stops pick up the colour of the card on top. */
+.hero .hero-dot {
+  color: var(--accent, var(--pink));
+  transition: color 0.9s ease;
+}
+
+.paper {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: clamp(1rem, 4vw, 1.4rem);
-  border-radius: 22px;
+  padding: 2.1rem 1.8rem 1.4rem;
+  border-radius: 20px;
+  color: var(--card-fg, var(--ink));
+  text-align: left;
+  overflow: hidden;
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 45, 111, 0.2), transparent 60%),
-    linear-gradient(170deg, #201b2e 0%, #100e17 100%);
-  border: 1px solid rgba(255, 45, 111, 0.4);
+    radial-gradient(120% 80% at 15% 0%, rgba(255, 255, 255, 0.28), transparent 55%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"),
+    var(--card-bg, var(--paper));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 30px 60px -24px rgba(0, 0, 0, 0.85),
-    0 18px 50px -26px rgba(255, 45, 111, 0.55);
-  will-change: transform;
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 0 0 1px rgba(21, 18, 27, 0.06) inset,
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 36px 60px -30px rgba(0, 0, 0, 0.85);
 }
-.hand-card.is-volt {
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 181, 71, 0.18), transparent 60%),
-    linear-gradient(170deg, #211c2b 0%, #100e17 100%);
-  border-color: rgba(255, 181, 71, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 30px 60px -24px rgba(0, 0, 0, 0.85),
-    0 18px 50px -26px rgba(255, 181, 71, 0.45);
+/* printed inner frame */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid currentColor;
+  opacity: 0.22;
+  border-radius: 12px;
+  pointer-events: none;
 }
-.hand-card-top {
+.paper-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  z-index: 1;
+}
+.paper-corner b {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.paper-corner i {
+  font-style: normal;
+  font-size: 0.9rem;
+  margin-top: 0.1rem;
+}
+.paper-tl { top: 1.25rem; left: 1.2rem; }
+.paper-tr { top: 1.25rem; right: 1.2rem; }
+.paper-br { bottom: 1.25rem; right: 1.2rem; rotate: 180deg; }
+.paper-game {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.hand-card-game {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.66rem;
+  gap: 0.55rem;
+  margin-left: 1.9rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.82rem, 2.6vw, 1.05rem);
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #fff;
-  background-image: var(--grad-hot);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
-.is-volt .hand-card-game {
-  background-image: var(--grad-volt);
-  color: var(--color-ink);
+.paper-game-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 999px;
+  background: var(--card-fg);
+  color: var(--card-bg);
+  font-size: 0.95em;
 }
-.hand-card-heat {
+/* Big faint game emblem printed on the stock — tells the games apart at a glance. */
+.paper-emblem {
+  position: absolute;
+  right: -10%;
+  bottom: -4%;
+  width: 52%;
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 0.11;
+  pointer-events: none;
+}
+.paper-back .paper-emblem {
+  right: auto;
+  left: 50%;
+  top: 28%;
+  bottom: auto;
+  translate: -50% 0;
+  width: 55%;
+  opacity: 0.22;
+}
+.paper-text {
+  position: relative;
+  z-index: 1;
+  margin: auto 0;
+  padding: 0 0.15rem;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(1.75rem, 6.6vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.paper-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  margin-right: 1.6rem;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: currentColor;
+  opacity: 0.6;
+}
+.paper-foot .font-brand {
+  letter-spacing: 0.06em;
+  opacity: 1;
+}
+.deck-hint {
+  margin-top: 1.2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.8rem;
   color: rgba(247, 243, 255, 0.45);
 }
-.hand-card-text {
-  margin: auto 0;
-  font-size: clamp(1.15rem, 4.6vw, 1.5rem);
-  font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-  color: var(--color-paper);
-}
-.hand-card-foot {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.68rem;
+.deck-hint-count {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(247, 243, 255, 0.35);
+  font-size: 0.68rem;
 }
-.hand-card-foot .font-brand {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  background-image: var(--grad-brand);
-  color: #fff;
-  letter-spacing: 0;
-  font-size: 0.72rem;
-}
-.stage-die {
-  position: absolute;
-  left: 2%;
-  bottom: 4%;
-  z-index: 5;
-}
-.stage-chip {
-  position: absolute;
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-paper);
-  background: rgba(22, 19, 33, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.8);
-  white-space: nowrap;
-}
-.stage-chip-a {
-  top: 6%;
-  right: 2%;
-}
-.stage-chip-b {
-  bottom: 14%;
-  right: 0;
-}
-
-/* Giant outlined wordmark behind the hero. */
-.hero-bigmark {
-  position: absolute;
-  left: 50%;
-  bottom: -0.12em;
-  z-index: -1;
-  translate: -50% 0;
-  font-size: clamp(6rem, 26vw, 21rem);
-  font-weight: 800;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(247, 243, 255, 0.07);
-  pointer-events: none;
-  user-select: none;
-}
-.scroll-line {
-  position: relative;
-  width: 1px;
-  height: 42px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-.scroll-line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -50%;
-  width: 1px;
-  height: 50%;
-  background: var(--grad-brand);
-  animation: scroll-drip 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-@keyframes scroll-drip {
-  to {
-    top: 110%;
-  }
+.deck-hint em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.2rem;
+  color: rgba(247, 243, 255, 0.85);
 }
 
 /* ---------- marquee ---------- */
